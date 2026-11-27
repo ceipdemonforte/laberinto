@@ -3,17 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Laberinto Clásico de Madera</title>
+<title>Laberinto Clásico y Fantástico · 25 Niveles</title>
 <style>
   :root {
-    --wood-dark: #4a2e16;
-    --wood-mid: #8b5a2b;
-    --wood-light: #e3c193;
-    --wood-board: #edd5b1;
     --ui-bg: rgba(42, 24, 10, 0.92);
+    --border-color: #8b5a2b;
     --accent: #f59e0b;
     --accent-hover: #d97706;
     --text-light: #fef3c7;
+    --body-bg: radial-gradient(circle at center, #2c1b0e 0%, #140b04 100%);
+    --frame-bg: linear-gradient(135deg, #9c6635 0%, #6b421e 50%, #4e2f14 100%);
+    --frame-border: #3b220d;
+    --btn-bg: #8b5a2b;
+    --btn-border: #b87a3d;
   }
 
   * {
@@ -26,7 +28,7 @@
   }
 
   body {
-    background: radial-gradient(circle at center, #2c1b0e 0%, #140b04 100%);
+    background: var(--body-bg);
     color: var(--text-light);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     display: flex;
@@ -36,6 +38,7 @@
     height: 100dvh;
     overflow: hidden;
     padding: 10px;
+    transition: background 0.4s ease;
   }
 
   /* Barra superior */
@@ -46,43 +49,48 @@
     justify-content: space-between;
     align-items: center;
     background: var(--ui-bg);
-    border: 2px solid var(--wood-mid);
+    border: 2px solid var(--border-color);
     border-radius: 12px;
-    padding: 8px 14px;
+    padding: 8px 12px;
     box-shadow: 0 4px 12px rgba(0,0,0,0.5);
-    gap: 8px;
+    gap: 6px;
+    transition: background 0.3s, border-color 0.3s;
   }
 
   .stat-group {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 6px;
     font-weight: 700;
-    font-size: 0.95rem;
+    font-size: 0.85rem;
   }
 
   .badge {
     background: rgba(255,255,255,0.1);
-    padding: 4px 10px;
+    padding: 4px 8px;
     border-radius: 8px;
     border: 1px solid rgba(255,255,255,0.15);
+    white-space: nowrap;
+    cursor: pointer;
   }
 
   .controls-top {
     display: flex;
-    gap: 6px;
+    gap: 5px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
   }
 
   button {
-    background: var(--wood-mid);
+    background: var(--btn-bg);
     color: #fff;
-    border: 1px solid #b87a3d;
+    border: 1px solid var(--btn-border);
     border-radius: 8px;
-    padding: 6px 10px;
-    font-size: 0.85rem;
+    padding: 6px 9px;
+    font-size: 0.82rem;
     font-weight: 600;
     cursor: pointer;
-    transition: transform 0.1s, background 0.15s;
+    transition: transform 0.1s, background 0.2s, border-color 0.2s;
     display: inline-flex;
     align-items: center;
     gap: 4px;
@@ -94,15 +102,15 @@
 
   button.primary {
     background: var(--accent);
-    color: #291504;
-    border-color: #fbbf24;
-    font-size: 1rem;
-    padding: 12px 20px;
-    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.4);
+    color: #1c1004;
+    border-color: rgba(255,255,255,0.5);
+    font-size: 0.98rem;
+    padding: 11px 18px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
   }
 
   button.primary:hover {
-    background: var(--accent-hover);
+    filter: brightness(1.08);
   }
 
   /* Contenedor del tablero */
@@ -120,20 +128,20 @@
   #board-frame {
     position: relative;
     padding: 14px;
-    background: linear-gradient(135deg, #9c6635 0%, #6b421e 50%, #4e2f14 100%);
+    background: var(--frame-bg);
     border-radius: 18px;
     box-shadow:
       0 20px 40px rgba(0,0,0,0.75),
       inset 0 2px 4px rgba(255,255,255,0.25),
       inset 0 -3px 6px rgba(0,0,0,0.6);
-    border: 3px solid #3b220d;
+    border: 3px solid var(--frame-border);
+    transition: background 0.3s, border-color 0.3s;
   }
 
   canvas {
     display: block;
     border-radius: 8px;
-    background: var(--wood-board);
-    box-shadow: inset 0 0 18px rgba(74, 46, 22, 0.45);
+    box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.45);
   }
 
   /* Barra inferior */
@@ -144,10 +152,12 @@
     justify-content: space-between;
     align-items: center;
     background: var(--ui-bg);
-    border: 2px solid var(--wood-mid);
+    border: 2px solid var(--border-color);
     border-radius: 12px;
     padding: 8px 14px;
-    font-size: 0.82rem;
+    font-size: 0.78rem;
+    transition: background 0.3s, border-color 0.3s;
+    gap: 8px;
   }
 
   .status-dot {
@@ -164,12 +174,12 @@
     box-shadow: 0 0 8px #22c55e;
   }
 
-  /* Indicador de inclinación (Nivel de burbuja) */
+  /* Indicador de inclinación */
   #tilt-indicator {
-    width: 42px;
-    height: 42px;
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
-    border: 2px solid var(--wood-light);
+    border: 2px solid rgba(255,255,255,0.45);
     background: rgba(0,0,0,0.35);
     position: relative;
     flex-shrink: 0;
@@ -205,17 +215,18 @@
   .overlay {
     position: absolute;
     inset: 0;
-    background: rgba(22, 12, 4, 0.86);
-    backdrop-filter: blur(4px);
+    background: rgba(15, 10, 6, 0.91);
+    backdrop-filter: blur(5px);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: 24px;
+    padding: 16px;
     border-radius: 14px;
     z-index: 10;
-    gap: 14px;
+    gap: 10px;
+    overflow-y: auto;
   }
 
   .overlay.hidden {
@@ -223,33 +234,145 @@
   }
 
   .overlay h2 {
-    font-size: 1.55rem;
-    color: #fbbf24;
+    font-size: 1.35rem;
+    color: var(--accent);
     text-shadow: 0 2px 6px rgba(0,0,0,0.8);
   }
 
   .overlay p {
-    font-size: 0.92rem;
-    line-height: 1.45;
+    font-size: 0.84rem;
+    line-height: 1.38;
     color: #f3e8d2;
-    max-width: 340px;
+    max-width: 370px;
   }
 
-  .level-selector {
+  .level-quick-row {
     display: flex;
+    align-items: center;
     gap: 8px;
+  }
+
+  .level-select-dropdown {
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .level-select-dropdown option {
+    background: #1e1209;
+    color: #fff;
+  }
+
+  /* Cuadrícula de 25 Niveles */
+  .levels-grid-25 {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    width: 100%;
+    max-width: 370px;
     margin: 4px 0;
   }
 
-  .level-btn {
-    padding: 6px 12px;
+  .lvl-grid-btn {
+    padding: 8px 4px;
+    justify-content: center;
+    font-size: 0.82rem;
     background: rgba(255,255,255,0.1);
+    border-color: rgba(255,255,255,0.2);
   }
 
-  .level-btn.selected {
+  .lvl-grid-btn.selected {
     background: var(--accent);
-    color: #291504;
-    border-color: #fbbf24;
+    color: #1c1004;
+    border-color: #fff;
+  }
+
+  .lvl-grid-btn.completed {
+    box-shadow: inset 0 -2px 0 #22c55e;
+  }
+
+  /* Cuadrícula de Escenarios */
+  .theme-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    width: 100%;
+    max-width: 380px;
+    margin: 4px 0;
+  }
+
+  .theme-card {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.08);
+    border: 2px solid rgba(255,255,255,0.15);
+    color: #fff;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .theme-card:hover {
+    background: rgba(255,255,255,0.16);
+  }
+
+  .theme-card.selected {
+    border-color: var(--accent);
+    background: rgba(255,255,255,0.22);
+    box-shadow: 0 0 10px rgba(245, 158, 11, 0.35);
+  }
+
+  .theme-swatch {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    border: 2px solid rgba(255,255,255,0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+  }
+
+  .theme-pill-row {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 400px;
+  }
+
+  .theme-pill {
+    padding: 4px 8px;
+    font-size: 0.74rem;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+
+  .theme-pill.selected {
+    background: var(--accent);
+    color: #1c1004;
+    border-color: #fff;
+  }
+
+  .legend-mini {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+    font-size: 0.72rem;
+    opacity: 0.9;
   }
 </style>
 </head>
@@ -257,11 +380,13 @@
 
 <header>
   <div class="stat-group">
-    <span class="badge" id="level-label">Nivel 1</span>
+    <span class="badge" id="level-label" title="Pulsar para abrir selector de 25 niveles">Nivel 1/25</span>
     <span class="badge" id="timer-label">00:00</span>
   </div>
   <div class="controls-top">
-    <button id="btn-calibrate" title="Fijar inclinación neutra actual">🎯 Calibrar</button>
+    <button id="btn-levels" title="Elegir entre 25 niveles">📋 Niveles</button>
+    <button id="btn-themes" title="Cambiar escenario">🎨 Escenario</button>
+    <button id="btn-calibrate" title="Fijar inclinación neutra actual">🎯</button>
     <button id="btn-reset" title="Reiniciar nivel">↺</button>
     <button id="btn-sound" title="Silenciar/Activar sonido">🔊</button>
   </div>
@@ -273,15 +398,46 @@
 
     <!-- Pantalla de Inicio -->
     <div id="start-overlay" class="overlay">
-      <h2>🪵 Laberinto de Madera</h2>
-      <p>Inclina tu móvil con suavidad para guiar la bola metálica desde <strong>START</strong> hasta <strong>FINISH</strong> evitando los agujeros.</p>
-      <div class="level-selector">
-        <button class="level-btn selected" data-lvl="0">Nivel 1</button>
-        <button class="level-btn" data-lvl="1">Nivel 2</button>
-        <button class="level-btn" data-lvl="2">Nivel 3</button>
+      <h2 id="start-title">🪵 Laberinto · Madera Clásica</h2>
+      <p id="start-subtitle">25 niveles con ventiladores, imanes, muelles, rampas, hielo y portales. ¡Lleva la bola a <strong>FINISH</strong>!</p>
+
+      <div class="theme-pill-row" id="start-theme-pills"></div>
+
+      <div class="level-quick-row">
+        <select id="start-level-select" class="level-select-dropdown"></select>
+        <button id="btn-open-levels-start" class="lvl-grid-btn" style="padding:6px 10px">Ver 1–25</button>
       </div>
+
+      <div class="legend-mini">
+        <span>💨 Ventilador</span>
+        <span>🧲 Imán</span>
+        <span>🦘 Muelle</span>
+        <span>📐 Rampa</span>
+        <span>🧊 Hielo</span>
+        <span>🌀 Portal</span>
+      </div>
+
       <button id="btn-start-sensors" class="primary">📱 Activar Sensores y Jugar</button>
       <button id="btn-start-manual">🖱️ Jugar con Táctil / Teclado</button>
+    </div>
+
+    <!-- Modal Selector de 25 Niveles -->
+    <div id="levels-overlay" class="overlay hidden">
+      <h2>📋 Selecciona un Nivel (1–25)</h2>
+      <p id="modal-level-desc">Nivel 1: Recorrido clásico de iniciación</p>
+      <div class="levels-grid-25" id="levels-grid-25"></div>
+      <div style="display:flex;gap:8px;margin-top:4px">
+        <button id="btn-play-selected-level" class="primary">Jugar Nivel</button>
+        <button id="btn-close-levels">Cerrar</button>
+      </div>
+    </div>
+
+    <!-- Modal Selector de Escenarios -->
+    <div id="theme-overlay" class="overlay hidden">
+      <h2>🎨 Elige un Escenario</h2>
+      <p>Cambia la atmósfera del tablero entre materiales clásicos, naturales o mundos fantásticos.</p>
+      <div class="theme-grid" id="theme-grid"></div>
+      <button id="btn-close-themes" class="primary">Listo</button>
     </div>
 
     <!-- Pantalla de Victoria -->
@@ -297,7 +453,7 @@
 <footer>
   <div>
     <span class="status-dot" id="sensor-dot"></span>
-    <span id="sensor-status">Modo táctil / teclado (arrastra o usa flechas)</span>
+    <span id="sensor-status">Modo táctil / teclado · 25 niveles</span>
   </div>
   <div id="tilt-indicator" title="Inclinación del tablero">
     <div id="tilt-dot"></div>
@@ -311,25 +467,313 @@
 
   // Referencias UI
   const startOverlay = document.getElementById('start-overlay');
+  const levelsOverlay = document.getElementById('levels-overlay');
+  const themeOverlay = document.getElementById('theme-overlay');
   const winOverlay = document.getElementById('win-overlay');
+  const startTitle = document.getElementById('start-title');
   const levelLabel = document.getElementById('level-label');
   const timerLabel = document.getElementById('timer-label');
   const winStats = document.getElementById('win-stats');
   const sensorDot = document.getElementById('sensor-dot');
   const sensorStatus = document.getElementById('sensor-status');
   const tiltDot = document.getElementById('tilt-dot');
+  const startLevelSelect = document.getElementById('start-level-select');
+  const levelsGrid25 = document.getElementById('levels-grid-25');
+  const modalLevelDesc = document.getElementById('modal-level-desc');
 
-  // Sistema de Audio Sintetizado (Web Audio API)
+  // 8 Escenarios (Clásicos, Naturales y Fantásticos)
+  const THEMES = {
+    wood: {
+      id: 'wood', name: 'Madera Clásica', icon: '🪵', category: 'Clásico', swatch: '#d4a36a',
+      ui: {
+        bodyBg: 'radial-gradient(circle at center, #2c1b0e 0%, #140b04 100%)',
+        uiBg: 'rgba(42, 24, 10, 0.92)', border: '#8b5a2b', accent: '#f59e0b', text: '#fef3c7',
+        frameBg: 'linear-gradient(135deg, #9c6635 0%, #6b421e 50%, #4e2f14 100%)', frameBorder: '#3b220d',
+        btnBg: '#8b5a2b', btnBorder: '#b87a3d'
+      },
+      board: {
+        base: '#edd5b1', pathColor: 'rgba(44, 34, 24, 0.32)', textColor: 'rgba(62, 39, 18, 0.78)',
+        wallGrad: ['#b88246', '#9c6731', '#784b1e'], wallBorder: '#5c3612',
+        holeRim: 'rgba(255, 245, 225, 0.45)', holeGrad: ['#090502', '#1f1208', '#3b2310'],
+        goalGrad: ['#16a34a', '#15803d', '#14532d'], goalStroke: '#86efac',
+        ballGrad: ['#ffffff', '#e2e8f0', '#64748b', '#1e293b']
+      }
+    },
+    grass: {
+      id: 'grass', name: 'Jardín de Hierba', icon: '🌿', category: 'Naturaleza', swatch: '#4ade80',
+      ui: {
+        bodyBg: 'radial-gradient(circle at center, #14331d 0%, #07170c 100%)',
+        uiBg: 'rgba(14, 41, 22, 0.92)', border: '#2e7d32', accent: '#a3e635', text: '#ecfccb',
+        frameBg: 'linear-gradient(135deg, #4d7c0f 0%, #365314 50%, #1a2e05 100%)', frameBorder: '#1a2e05',
+        btnBg: '#2e7d32', btnBorder: '#4caf50'
+      },
+      board: {
+        base: '#65a30d', pathColor: 'rgba(254, 243, 199, 0.42)', textColor: '#fef9c3',
+        wallGrad: ['#15803d', '#166534', '#14532d'], wallBorder: '#052e16',
+        holeRim: 'rgba(161, 98, 7, 0.6)', holeGrad: ['#1c1108', '#3b2313', '#5c3a21'],
+        goalGrad: ['#facc15', '#eab308', '#ca8a04'], goalStroke: '#fef08a',
+        ballGrad: ['#ffffff', '#f1f5f9', '#94a3b8', '#334155']
+      }
+    },
+    earth: {
+      id: 'earth', name: 'Cañón de Tierra', icon: '🏜️', category: 'Naturaleza', swatch: '#c26d3a',
+      ui: {
+        bodyBg: 'radial-gradient(circle at center, #3b1c10 0%, #1a0b05 100%)',
+        uiBg: 'rgba(54, 25, 14, 0.92)', border: '#9a3412', accent: '#fb923c', text: '#ffedd5',
+        frameBg: 'linear-gradient(135deg, #9a3412 0%, #7c2d12 50%, #431407 100%)', frameBorder: '#431407',
+        btnBg: '#9a3412', btnBorder: '#c2410c'
+      },
+      board: {
+        base: '#d97736', pathColor: 'rgba(67, 20, 7, 0.35)', textColor: '#431407',
+        wallGrad: ['#78350f', '#5c280b', '#451a03'], wallBorder: '#290f02',
+        holeRim: 'rgba(253, 186, 116, 0.4)', holeGrad: ['#0c0603', '#271309', '#451a03'],
+        goalGrad: ['#0ea5e9', '#0284c7', '#0369a1'], goalStroke: '#bae6fd',
+        ballGrad: ['#fef3c7', '#fcd34d', '#b45309', '#451a03']
+      }
+    },
+    water: {
+      id: 'water', name: 'Abismo Acuático', icon: '🌊', category: 'Fantasía', swatch: '#0ea5e9',
+      ui: {
+        bodyBg: 'radial-gradient(circle at center, #082f49 0%, #020617 100%)',
+        uiBg: 'rgba(7, 36, 56, 0.92)', border: '#0284c7', accent: '#38bdf8', text: '#e0f2fe',
+        frameBg: 'linear-gradient(135deg, #0369a1 0%, #075985 50%, #0c4a6e 100%)', frameBorder: '#082f49',
+        btnBg: '#0284c7', btnBorder: '#38bdf8'
+      },
+      board: {
+        base: '#0284c7', pathColor: 'rgba(186, 230, 253, 0.42)', textColor: '#e0f2fe',
+        wallGrad: ['#2dd4bf', '#0d9488', '#115e59'], wallBorder: '#134e4a',
+        holeRim: 'rgba(125, 211, 252, 0.5)', holeGrad: ['#020617', '#082f49', '#0c4a6e'],
+        goalGrad: ['#f472b6', '#db2777', '#9d174d'], goalStroke: '#fbcfe8',
+        ballGrad: ['#ffffff', '#cffafe', '#67e8f9', '#0e7490']
+      }
+    },
+    galaxy: {
+      id: 'galaxy', name: 'Galaxia Cósmica', icon: '🌌', category: 'Fantasía', swatch: '#8b5cf6',
+      ui: {
+        bodyBg: 'radial-gradient(circle at center, #1e1b4b 0%, #030014 100%)',
+        uiBg: 'rgba(23, 19, 59, 0.92)', border: '#6d28d9', accent: '#c084fc', text: '#f3e8ff',
+        frameBg: 'linear-gradient(135deg, #4c1d95 0%, #2e1065 50%, #170636 100%)', frameBorder: '#1e1b4b',
+        btnBg: '#6d28d9', btnBorder: '#8b5cf6'
+      },
+      board: {
+        base: '#0f0c29', pathColor: 'rgba(192, 132, 252, 0.4)', textColor: '#e9d5ff',
+        wallGrad: ['#38bdf8', '#818cf8', '#c084fc'], wallBorder: '#e0e7ff',
+        holeRim: 'rgba(168, 85, 247, 0.65)', holeGrad: ['#000000', '#090214', '#3b0764'],
+        goalGrad: ['#34d399', '#10b981', '#047857'], goalStroke: '#a7f3d0',
+        ballGrad: ['#ffffff', '#fae8ff', '#e879f9', '#701a75']
+      }
+    },
+    lava: {
+      id: 'lava', name: 'Volcán de Lava', icon: '🌋', category: 'Fantasía', swatch: '#ef4444',
+      ui: {
+        bodyBg: 'radial-gradient(circle at center, #380c0c 0%, #0d0202 100%)',
+        uiBg: 'rgba(43, 10, 10, 0.92)', border: '#b91c1c', accent: '#f97316', text: '#ffedd5',
+        frameBg: 'linear-gradient(135deg, #44403c 0%, #292524 50%, #1c1917 100%)', frameBorder: '#0c0a09',
+        btnBg: '#b91c1c', btnBorder: '#ef4444'
+      },
+      board: {
+        base: '#292524', pathColor: 'rgba(251, 146, 60, 0.42)', textColor: '#fed7aa',
+        wallGrad: ['#78716c', '#57534e', '#44403c'], wallBorder: '#1c1917',
+        holeRim: 'rgba(249, 115, 22, 0.85)', holeGrad: ['#fef08a', '#f97316', '#991b1b'],
+        goalGrad: ['#38bdf8', '#0284c7', '#1e3a8a'], goalStroke: '#bae6fd',
+        ballGrad: ['#ffffff', '#e7e5e4', '#78716c', '#1c1917']
+      }
+    },
+    ice: {
+      id: 'ice', name: 'Reino Helado', icon: '❄️', category: 'Fantasía', swatch: '#7dd3fc',
+      ui: {
+        bodyBg: 'radial-gradient(circle at center, #164e63 0%, #082f49 100%)',
+        uiBg: 'rgba(12, 53, 71, 0.92)', border: '#06b6d4', accent: '#67e8f9', text: '#ecfeff',
+        frameBg: 'linear-gradient(135deg, #67e8f9 0%, #0891b2 50%, #155e75 100%)', frameBorder: '#164e63',
+        btnBg: '#0891b2', btnBorder: '#22d3ee'
+      },
+      board: {
+        base: '#cffafe', pathColor: 'rgba(14, 116, 144, 0.35)', textColor: '#155e75',
+        wallGrad: ['#ffffff', '#a5f3fc', '#22d3ee'], wallBorder: '#0891b2',
+        holeRim: 'rgba(255, 255, 255, 0.85)', holeGrad: ['#082f49', '#0e7490', '#155e75'],
+        goalGrad: ['#f43f5e', '#e11d48', '#9f1239'], goalStroke: '#fecdd3',
+        ballGrad: ['#ffe4e6', '#fb7185', '#be123c', '#4c0519']
+      }
+    },
+    candy: {
+      id: 'candy', name: 'Mundo Dulce', icon: '🍭', category: 'Fantasía', swatch: '#f472b6',
+      ui: {
+        bodyBg: 'radial-gradient(circle at center, #500724 0%, #240310 100%)',
+        uiBg: 'rgba(69, 10, 34, 0.92)', border: '#db2777', accent: '#f472b6', text: '#fce7f3',
+        frameBg: 'linear-gradient(135deg, #f472b6 0%, #db2777 50%, #9d174d 100%)', frameBorder: '#831843',
+        btnBg: '#db2777', btnBorder: '#f472b6'
+      },
+      board: {
+        base: '#fce7f3', pathColor: 'rgba(190, 24, 93, 0.32)', textColor: '#9d174d',
+        wallGrad: ['#fb7185', '#f43f5e', '#e11d48'], wallBorder: '#be123c',
+        holeRim: 'rgba(255, 255, 255, 0.8)', holeGrad: ['#291509', '#451a03', '#78350f'],
+        goalGrad: ['#4ade80', '#16a34a', '#15803d'], goalStroke: '#bbf7d0',
+        ballGrad: ['#fef9c3', '#fde047', '#eab308', '#854d0e']
+      }
+    }
+  };
+
+  let currentThemeKey = 'wood';
+  let currentTheme = THEMES[currentThemeKey];
+  let boardPatternCanvas = document.createElement('canvas');
+  let animatedParticles = [];
+
+  function buildThemeTexture(themeKey) {
+    const t = THEMES[themeKey];
+    boardPatternCanvas.width = 512;
+    boardPatternCanvas.height = 512;
+    const pctx = boardPatternCanvas.getContext('2d');
+    pctx.fillStyle = t.board.base;
+    pctx.fillRect(0, 0, 512, 512);
+    animatedParticles = [];
+
+    if (themeKey === 'wood') {
+      for (let y = 0; y < 512; y += 2) {
+        const wave = Math.sin(y * 0.04) * 8 + Math.cos(y * 0.015) * 12;
+        pctx.strokeStyle = y % 6 === 0 ? 'rgba(168, 118, 62, 0.14)' : 'rgba(198, 148, 88, 0.09)';
+        pctx.lineWidth = 1.5;
+        pctx.beginPath();
+        pctx.moveTo(0, y);
+        pctx.bezierCurveTo(170, y + wave, 340, y - wave, 512, y);
+        pctx.stroke();
+      }
+    } else if (themeKey === 'grass') {
+      for (let i = 0; i < 600; i++) {
+        const gx = (i * 73) % 512;
+        const gy = (i * 137) % 512;
+        pctx.strokeStyle = i % 2 === 0 ? 'rgba(21, 128, 61, 0.35)' : 'rgba(163, 230, 53, 0.35)';
+        pctx.lineWidth = 2;
+        pctx.beginPath();
+        pctx.moveTo(gx, gy); pctx.lineTo(gx - 3, gy - 7);
+        pctx.moveTo(gx, gy); pctx.lineTo(gx + 3, gy - 6);
+        pctx.stroke();
+      }
+      const flowerColors = ['#fef08a', '#ffffff', '#f472b6'];
+      for (let i = 0; i < 24; i++) {
+        pctx.fillStyle = flowerColors[i % flowerColors.length];
+        pctx.beginPath();
+        pctx.arc(((i * 193 + 40) % 480) + 16, ((i * 271 + 30) % 480) + 16, 3.2, 0, Math.PI * 2);
+        pctx.fill();
+      }
+    } else if (themeKey === 'earth') {
+      for (let y = 0; y < 512; y += 6) {
+        const wave = Math.sin(y * 0.03) * 14;
+        pctx.strokeStyle = y % 12 === 0 ? 'rgba(124, 45, 18, 0.16)' : 'rgba(253, 186, 116, 0.14)';
+        pctx.lineWidth = 3;
+        pctx.beginPath();
+        pctx.moveTo(0, y); pctx.quadraticCurveTo(256, y + wave, 512, y);
+        pctx.stroke();
+      }
+    } else if (themeKey === 'water') {
+      const grad = pctx.createRadialGradient(256, 256, 30, 256, 256, 360);
+      grad.addColorStop(0, '#38bdf8'); grad.addColorStop(1, '#0369a1');
+      pctx.fillStyle = grad; pctx.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 20; i++) {
+        animatedParticles.push({ x: Math.random() * 1000, y: Math.random() * 1000, r: 4 + Math.random() * 11, speed: 0.3 + Math.random() * 0.5, phase: Math.random() * Math.PI * 2 });
+      }
+    } else if (themeKey === 'galaxy') {
+      const grad = pctx.createRadialGradient(200, 180, 20, 256, 256, 380);
+      grad.addColorStop(0, '#311042'); grad.addColorStop(0.5, '#16113a'); grad.addColorStop(1, '#060414');
+      pctx.fillStyle = grad; pctx.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 55; i++) {
+        animatedParticles.push({ x: Math.random() * 1000, y: Math.random() * 1000, r: 1.5 + Math.random() * 3, phase: Math.random() * Math.PI * 2 });
+      }
+    } else if (themeKey === 'lava') {
+      pctx.strokeStyle = 'rgba(249, 115, 22, 0.35)';
+      pctx.lineWidth = 3;
+      for (let i = 0; i < 14; i++) {
+        let cx = (i * 131) % 512, cy = (i * 89) % 512;
+        pctx.beginPath(); pctx.moveTo(cx, cy);
+        for (let s = 0; s < 5; s++) { cx += ((i + s) % 2 === 0 ? 35 : -28); cy += 32; pctx.lineTo(cx, cy); }
+        pctx.stroke();
+      }
+      for (let i = 0; i < 18; i++) {
+        animatedParticles.push({ x: Math.random() * 1000, y: Math.random() * 1000, r: 2 + Math.random() * 3.5, phase: Math.random() * Math.PI * 2 });
+      }
+    } else if (themeKey === 'ice') {
+      pctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+      pctx.beginPath(); pctx.moveTo(0, 80); pctx.lineTo(180, 0); pctx.lineTo(260, 0); pctx.lineTo(0, 160); pctx.fill();
+      for (let i = 0; i < 22; i++) {
+        animatedParticles.push({ x: Math.random() * 1000, y: Math.random() * 1000, r: 3 + Math.random() * 4, phase: Math.random() * Math.PI * 2 });
+      }
+    } else if (themeKey === 'candy') {
+      pctx.strokeStyle = 'rgba(244, 114, 182, 0.18)';
+      pctx.lineWidth = 2;
+      for (let k = 0; k < 512; k += 32) {
+        pctx.beginPath(); pctx.moveTo(k, 0); pctx.lineTo(k, 512); pctx.stroke();
+        pctx.beginPath(); pctx.moveTo(0, k); pctx.lineTo(512, k); pctx.stroke();
+      }
+      const sprinkles = ['#38bdf8', '#facc15', '#4ade80', '#c084fc', '#fb7185'];
+      for (let i = 0; i < 60; i++) {
+        pctx.save();
+        pctx.translate(((i * 83 + 20) % 490) + 10, ((i * 149 + 20) % 490) + 10);
+        pctx.rotate((i % 6) * 0.5);
+        pctx.fillStyle = sprinkles[i % sprinkles.length];
+        pctx.fillRect(-4, -1.5, 8, 3);
+        pctx.restore();
+      }
+    }
+  }
+
+  function applyTheme(themeKey) {
+    currentThemeKey = themeKey;
+    currentTheme = THEMES[themeKey];
+    const u = currentTheme.ui;
+    const root = document.documentElement.style;
+    root.setProperty('--body-bg', u.bodyBg);
+    root.setProperty('--ui-bg', u.uiBg);
+    root.setProperty('--border-color', u.border);
+    root.setProperty('--accent', u.accent);
+    root.setProperty('--text-light', u.text);
+    root.setProperty('--frame-bg', u.frameBg);
+    root.setProperty('--frame-border', u.frameBorder);
+    root.setProperty('--btn-bg', u.btnBg);
+    root.setProperty('--btn-border', u.btnBorder);
+
+    startTitle.textContent = `${currentTheme.icon} Laberinto · ${currentTheme.name}`;
+    buildThemeTexture(themeKey);
+
+    document.querySelectorAll('[data-theme]').forEach(el => {
+      el.classList.toggle('selected', el.dataset.theme === themeKey);
+    });
+  }
+
+  function initThemeSelectors() {
+    const startPills = document.getElementById('start-theme-pills');
+    const themeGrid = document.getElementById('theme-grid');
+
+    Object.values(THEMES).forEach(t => {
+      const pill = document.createElement('button');
+      pill.className = 'theme-pill' + (t.id === currentThemeKey ? ' selected' : '');
+      pill.dataset.theme = t.id;
+      pill.textContent = `${t.icon} ${t.name.split(' ')[0]}`;
+      pill.addEventListener('click', () => applyTheme(t.id));
+      startPills.appendChild(pill);
+
+      const card = document.createElement('button');
+      card.className = 'theme-card' + (t.id === currentThemeKey ? ' selected' : '');
+      card.dataset.theme = t.id;
+      card.innerHTML = `
+        <span class="theme-swatch" style="background:${t.swatch}">${t.icon}</span>
+        <span>
+          <div style="line-height:1.15">${t.name}</div>
+          <small style="opacity:0.7;font-weight:400;font-size:0.7rem">${t.category}</small>
+        </span>
+      `;
+      card.addEventListener('click', () => applyTheme(t.id));
+      themeGrid.appendChild(card);
+    });
+  }
+  initThemeSelectors();
+  applyTheme('wood');
+
+  // Sistema de Audio Sintetizado
   let audioCtx = null;
   let soundEnabled = true;
 
   function initAudio() {
-    if (!audioCtx) {
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    }
-    if (audioCtx.state === 'suspended') {
-      audioCtx.resume();
-    }
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
   }
 
   function playTone(freq, type, duration, vol = 0.15, slideTo = null) {
@@ -338,179 +782,218 @@
     const gain = audioCtx.createGain();
     osc.type = type;
     osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-    if (slideTo) {
-      osc.frequency.exponentialRampToValueAtTime(slideTo, audioCtx.currentTime + duration);
-    }
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, audioCtx.currentTime + duration);
     gain.gain.setValueAtTime(vol, audioCtx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start();
-    osc.stop(audioCtx.currentTime + duration);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + duration);
   }
 
   function playBump(speed) {
     const vol = Math.min(0.25, speed * 0.04);
     if (vol > 0.02) playTone(130, 'triangle', 0.07, vol, 65);
   }
-
-  function playFall() {
-    playTone(320, 'sine', 0.45, 0.22, 55);
-  }
-
+  function playSpring() { playTone(210, 'sine', 0.22, 0.22, 620); }
+  function playPortal() { playTone(480, 'sawtooth', 0.25, 0.14, 920); }
+  function playFall() { playTone(320, 'sine', 0.45, 0.22, 55); }
   function playWin() {
     playTone(523.25, 'triangle', 0.15, 0.2);
     setTimeout(() => playTone(659.25, 'triangle', 0.15, 0.2), 120);
     setTimeout(() => playTone(783.99, 'triangle', 0.35, 0.25), 240);
   }
 
-  // Definición de Niveles (coordenadas normalizadas 0..1000)
-  // Cada nivel tiene: start {x, y}, goal {x, y}, walls [{x, y, w, h}], holes [{x, y}], path [{x, y}]
-  const LEVELS = [
-    {
-      name: "Nivel 1",
-      start: { x: 90, y: 90 },
-      goal: { x: 900, y: 900 },
+  // Generador estructurado de 25 Niveles con múltiples handicaps:
+  // - fans: [{ x, y, w, h, fx, fy }] (zonas de viento que soplan a la bola)
+  // - magnets: [{ x, y, strength, radius }] (fuerza positiva atrae, negativa repele)
+  // - springs: [{ x, y, r, vx, vy, power }] (muelles/reboteadores que impulsan la bola)
+  // - ramps: [{ x, y, w, h, ax, ay }] (rampas inclinadas que aceleran en una dirección)
+  // - iceZones: [{ x, y, w, h }] (placas deslizantes de baja fricción)
+  // - portals: [{ x1, y1, x2, y2, r }] (teletransporte entre dos puntos)
+  function build25Levels() {
+    const base1 = {
+      name: "Nivel 1", desc: "Clásico: serpentín inicial con agujeros",
+      start: { x: 90, y: 90 }, goal: { x: 900, y: 900 },
       walls: [
-        // Paredes horizontales y verticales formando un recorrido clásico
-        { x: 0, y: 180, w: 760, h: 24 },
-        { x: 240, y: 360, w: 760, h: 24 },
-        { x: 0, y: 540, w: 760, h: 24 },
-        { x: 240, y: 720, w: 760, h: 24 },
-        // Pequeños topes internos
-        { x: 480, y: 0, w: 22, h: 90 },
-        { x: 520, y: 270, w: 22, h: 90 },
-        { x: 440, y: 564, w: 22, h: 85 }
+        { x: 0, y: 180, w: 760, h: 24 }, { x: 240, y: 360, w: 760, h: 24 },
+        { x: 0, y: 540, w: 760, h: 24 }, { x: 240, y: 720, w: 760, h: 24 },
+        { x: 480, y: 0, w: 22, h: 90 }, { x: 520, y: 270, w: 22, h: 90 }, { x: 440, y: 564, w: 22, h: 85 }
       ],
       holes: [
-        { x: 280, y: 65 }, { x: 650, y: 120 }, { x: 910, y: 180 },
-        { x: 820, y: 270 }, { x: 380, y: 245 }, { x: 110, y: 360 },
-        { x: 190, y: 465 }, { x: 590, y: 430 }, { x: 890, y: 540 },
-        { x: 760, y: 635 }, { x: 310, y: 655 }, { x: 100, y: 730 },
+        { x: 280, y: 65 }, { x: 650, y: 120 }, { x: 910, y: 180 }, { x: 820, y: 270 },
+        { x: 380, y: 245 }, { x: 110, y: 360 }, { x: 190, y: 465 }, { x: 590, y: 430 },
+        { x: 890, y: 540 }, { x: 760, y: 635 }, { x: 310, y: 655 }, { x: 100, y: 730 },
         { x: 260, y: 915 }, { x: 640, y: 810 }
-      ],
-      path: [
-        { x: 90, y: 90 }, { x: 880, y: 90 }, { x: 880, y: 270 },
-        { x: 120, y: 270 }, { x: 120, y: 450 }, { x: 880, y: 450 },
-        { x: 880, y: 630 }, { x: 120, y: 630 }, { x: 120, y: 850 },
-        { x: 900, y: 900 }
       ]
-    },
-    {
-      name: "Nivel 2",
-      start: { x: 85, y: 915 },
-      goal: { x: 500, y: 500 },
+    };
+
+    const base2 = {
+      name: "Nivel 2", desc: "Espiral al centro con trampas",
+      start: { x: 85, y: 915 }, goal: { x: 500, y: 500 },
       walls: [
-        // Espiral hacia el centro
-        { x: 180, y: 180, w: 24, h: 820 },
-        { x: 180, y: 180, w: 640, h: 24 },
-        { x: 796, y: 180, w: 24, h: 640 },
-        { x: 360, y: 796, w: 460, h: 24 },
-        { x: 360, y: 360, w: 24, h: 460 },
-        { x: 360, y: 360, w: 280, h: 24 },
+        { x: 180, y: 180, w: 24, h: 820 }, { x: 180, y: 180, w: 640, h: 24 },
+        { x: 796, y: 180, w: 24, h: 640 }, { x: 360, y: 796, w: 460, h: 24 },
+        { x: 360, y: 360, w: 24, h: 460 }, { x: 360, y: 360, w: 280, h: 24 },
         { x: 616, y: 360, w: 24, h: 260 }
       ],
       holes: [
-        { x: 55, y: 680 }, { x: 125, y: 440 }, { x: 60, y: 190 },
-        { x: 350, y: 60 }, { x: 640, y: 120 }, { x: 930, y: 160 },
-        { x: 870, y: 460 }, { x: 935, y: 760 }, { x: 720, y: 935 },
-        { x: 420, y: 880 }, { x: 240, y: 660 }, { x: 300, y: 410 },
-        { x: 510, y: 245 }, { x: 730, y: 320 }, { x: 725, y: 680 },
-        { x: 460, y: 720 }, { x: 430, y: 460 }
-      ],
-      path: [
-        { x: 85, y: 915 }, { x: 90, y: 90 }, { x: 910, y: 90 },
-        { x: 910, y: 910 }, { x: 270, y: 910 }, { x: 270, y: 270 },
-        { x: 710, y: 270 }, { x: 710, y: 710 }, { x: 450, y: 710 },
-        { x: 450, y: 460 }, { x: 540, y: 460 }, { x: 500, y: 500 }
+        { x: 55, y: 680 }, { x: 125, y: 440 }, { x: 60, y: 190 }, { x: 350, y: 60 },
+        { x: 640, y: 120 }, { x: 930, y: 160 }, { x: 870, y: 460 }, { x: 935, y: 760 },
+        { x: 720, y: 935 }, { x: 420, y: 880 }, { x: 240, y: 660 }, { x: 300, y: 410 },
+        { x: 510, y: 245 }, { x: 730, y: 320 }, { x: 725, y: 680 }, { x: 460, y: 720 }
       ]
-    },
-    {
-      name: "Nivel 3",
-      start: { x: 85, y: 85 },
-      goal: { x: 915, y: 85 },
+    };
+
+    const base3 = {
+      name: "Nivel 3", desc: "Carriles en zigzag de alta precisión",
+      start: { x: 85, y: 85 }, goal: { x: 915, y: 85 },
       walls: [
-        { x: 170, y: 0, w: 22, h: 780 },
-        { x: 340, y: 220, w: 22, h: 780 },
-        { x: 510, y: 0, w: 22, h: 780 },
-        { x: 680, y: 220, w: 22, h: 780 },
+        { x: 170, y: 0, w: 22, h: 780 }, { x: 340, y: 220, w: 22, h: 780 },
+        { x: 510, y: 0, w: 22, h: 780 }, { x: 680, y: 220, w: 22, h: 780 },
         { x: 830, y: 0, w: 22, h: 760 }
       ],
       holes: [
-        { x: 55, y: 290 }, { x: 115, y: 520 }, { x: 55, y: 740 },
-        { x: 165, y: 920 }, { x: 285, y: 720 }, { x: 225, y: 460 },
-        { x: 285, y: 220 }, { x: 410, y: 70 }, { x: 395, y: 360 },
-        { x: 455, y: 630 }, { x: 400, y: 880 }, { x: 595, y: 880 },
-        { x: 565, y: 580 }, { x: 625, y: 310 }, { x: 600, y: 80 },
-        { x: 765, y: 260 }, { x: 735, y: 540 }, { x: 775, y: 820 },
-        { x: 935, y: 640 }, { x: 890, y: 360 }
-      ],
-      path: [
-        { x: 85, y: 85 }, { x: 85, y: 890 }, { x: 255, y: 890 },
-        { x: 255, y: 110 }, { x: 425, y: 110 }, { x: 425, y: 890 },
-        { x: 595, y: 890 }, { x: 595, y: 110 }, { x: 760, y: 110 },
-        { x: 760, y: 890 }, { x: 915, y: 890 }, { x: 915, y: 85 }
+        { x: 55, y: 290 }, { x: 115, y: 520 }, { x: 55, y: 740 }, { x: 165, y: 920 },
+        { x: 285, y: 720 }, { x: 225, y: 460 }, { x: 285, y: 220 }, { x: 410, y: 70 },
+        { x: 395, y: 360 }, { x: 455, y: 630 }, { x: 400, y: 880 }, { x: 595, y: 880 },
+        { x: 565, y: 580 }, { x: 625, y: 310 }, { x: 600, y: 80 }, { x: 765, y: 260 },
+        { x: 735, y: 540 }, { x: 775, y: 820 }, { x: 935, y: 640 }
       ]
+    };
+
+    const handicapsByLevel = {
+      4: { desc: "Ventiladores: ráfagas de aire laterales", fans: [{ x: 220, y: 120, w: 320, h: 150, fx: 0, fy: 0.42 }, { x: 460, y: 560, w: 340, h: 150, fx: 0, fy: -0.45 }] },
+      5: { desc: "Ventiladores cruzados en pasillos", fans: [{ x: 120, y: 210, w: 720, h: 130, fx: 0.44, fy: 0 }, { x: 160, y: 570, w: 720, h: 130, fx: -0.46, fy: 0 }] },
+      6: { desc: "Imanes: atracción magnética cerca de agujeros", magnets: [{ x: 360, y: 270, strength: 160, radius: 260 }, { x: 660, y: 630, strength: 170, radius: 270 }] },
+      7: { desc: "Campos magnéticos alternos", magnets: [{ x: 500, y: 270, strength: -150, radius: 250 }, { x: 500, y: 640, strength: 185, radius: 280 }] },
+      8: { desc: "Muelles: rebotes elásticos de gran impulso", springs: [{ x: 420, y: 95, r: 24, vx: 0, vy: 11 }, { x: 620, y: 450, r: 24, vx: -11, vy: 0 }, { x: 340, y: 810, r: 24, vx: 11, vy: -6 }] },
+      9: { desc: "Muelles en zigzag", springs: [{ x: 260, y: 270, r: 24, vx: 10, vy: 4 }, { x: 740, y: 450, r: 24, vx: -10, vy: 4 }, { x: 260, y: 630, r: 24, vx: 10, vy: 5 }] },
+      10: { desc: "Rampas: pistas inclinadas aceleradoras", ramps: [{ x: 220, y: 205, w: 520, h: 150, ax: 0.45, ay: 0 }, { x: 260, y: 565, w: 520, h: 150, ax: -0.45, ay: 0 }] },
+      11: { desc: "Rampas diagonales y agujeros", ramps: [{ x: 50, y: 210, w: 400, h: 320, ax: 0.25, ay: 0.35 }, { x: 540, y: 400, w: 410, h: 310, ax: -0.25, ay: 0.35 }] },
+      12: { desc: "Hielo: superficies deslizantes sin freno", iceZones: [{ x: 180, y: 205, w: 620, h: 150 }, { x: 200, y: 565, w: 620, h: 150 }] },
+      13: { desc: "Hielo + Ventiladores", iceZones: [{ x: 200, y: 205, w: 600, h: 150 }], fans: [{ x: 240, y: 205, w: 520, h: 150, fx: 0.38, fy: 0.15 }] },
+      14: { desc: "Portales: teletransporte entre zonas", portals: [{ x1: 860, y1: 100, x2: 140, y2: 450, r: 28 }, { x1: 860, y1: 630, x2: 220, y2: 880, r: 28 }] },
+      15: { desc: "Portales + Imanes", portals: [{ x1: 780, y1: 270, x2: 240, y2: 630, r: 28 }], magnets: [{ x: 500, y: 630, strength: 180, radius: 260 }] },
+      16: { desc: "Viento + Muelles", fans: [{ x: 250, y: 385, w: 500, h: 150, fx: -0.42, fy: 0 }], springs: [{ x: 260, y: 270, r: 24, vx: 11, vy: 5 }, { x: 750, y: 630, r: 24, vx: -11, vy: 5 }] },
+      17: { desc: "Rampas + Muelles", ramps: [{ x: 260, y: 205, w: 500, h: 150, ax: 0.42, ay: 0 }], springs: [{ x: 770, y: 270, r: 24, vx: -9, vy: 9 }] },
+      18: { desc: "Hielo + Imanes", iceZones: [{ x: 150, y: 385, w: 700, h: 150 }], magnets: [{ x: 500, y: 450, strength: 190, radius: 270 }] },
+      19: { desc: "Portales + Ventiladores", portals: [{ x1: 870, y1: 95, x2: 140, y2: 630, r: 28 }], fans: [{ x: 220, y: 630, w: 560, h: 150, fx: 0.44, fy: 0 }] },
+      20: { desc: "Desafío Mixto: Viento, Imán y Muelle", fans: [{ x: 240, y: 205, w: 460, h: 150, fx: 0, fy: 0.4 }], magnets: [{ x: 640, y: 450, strength: 175, radius: 250 }], springs: [{ x: 240, y: 630, r: 24, vx: 11, vy: 6 }] },
+      21: { desc: "Tormenta de aire y hielo", iceZones: [{ x: 180, y: 205, w: 640, h: 510 }], fans: [{ x: 200, y: 205, w: 600, h: 150, fx: 0.42, fy: 0 }, { x: 200, y: 565, w: 600, h: 150, fx: -0.42, fy: 0 }] },
+      22: { desc: "Campo magnético y portales", portals: [{ x1: 880, y1: 270, x2: 120, y2: 630, r: 28 }], magnets: [{ x: 350, y: 270, strength: 190, radius: 250 }, { x: 680, y: 820, strength: -180, radius: 260 }] },
+      23: { desc: "Rebotes y rampas en espiral", ramps: [{ x: 220, y: 205, w: 540, h: 150, ax: 0.44, ay: 0 }], springs: [{ x: 760, y: 270, r: 24, vx: -10, vy: 9 }, { x: 240, y: 630, r: 24, vx: 11, vy: 6 }] },
+      24: { desc: "Laberinto extremo de 4 handicaps", iceZones: [{ x: 220, y: 385, w: 560, h: 150 }], fans: [{ x: 240, y: 205, w: 500, h: 150, fx: 0.4, fy: 0 }], magnets: [{ x: 500, y: 630, strength: 185, radius: 250 }], portals: [{ x1: 880, y1: 630, x2: 130, y2: 860, r: 28 }] },
+      25: { desc: "Maestro Final: todos los handicaps activos", iceZones: [{ x: 180, y: 205, w: 640, h: 150 }], fans: [{ x: 220, y: 385, w: 560, h: 150, fx: -0.44, fy: 0 }], magnets: [{ x: 460, y: 630, strength: 195, radius: 260 }], springs: [{ x: 770, y: 270, r: 24, vx: -11, vy: 8 }], portals: [{ x1: 130, y1: 630, x2: 260, y2: 880, r: 28 }] }
+    };
+
+    const templates = [base1, base2, base3];
+    const allLevels = [];
+
+    for (let i = 1; i <= 25; i++) {
+      const tpl = templates[(i - 1) % templates.length];
+      const extra = handicapsByLevel[i] || {};
+      const rot = Math.floor((i - 1) / 3) % 2;
+
+      let start = { ...tpl.start };
+      let goal = { ...tpl.goal };
+      let walls = tpl.walls.map(w => ({ ...w }));
+      let holes = tpl.holes.map(h => ({ ...h }));
+
+      // En niveles superiores, variar ligeramente algunos agujeros para renovar el reto
+      if (i > 3) {
+        holes = holes.filter((_, idx) => (idx + i) % 5 !== 0);
+        if (rot === 1 && i >= 6) {
+          start = { x: 1000 - tpl.start.x, y: tpl.start.y };
+          goal = { x: 1000 - tpl.goal.x, y: tpl.goal.y };
+          walls = walls.map(w => ({ x: 1000 - w.x - w.w, y: w.y, w: w.w, h: w.h }));
+          holes = holes.map(h => ({ x: 1000 - h.x, y: h.y }));
+        }
+      }
+
+      allLevels.push({
+        num: i,
+        name: `Nivel ${i}`,
+        desc: extra.desc || tpl.desc,
+        start,
+        goal,
+        walls,
+        holes,
+        fans: extra.fans || [],
+        magnets: extra.magnets || [],
+        springs: extra.springs || [],
+        ramps: extra.ramps || [],
+        iceZones: extra.iceZones || [],
+        portals: extra.portals || []
+      });
     }
-  ];
+    return allLevels;
+  }
+
+  const LEVELS = build25Levels();
+  const completedLevels = new Set();
+
+  // Construir selector rápido y cuadrícula de 25 niveles
+  function initLevelSelectors() {
+    startLevelSelect.innerHTML = '';
+    levelsGrid25.innerHTML = '';
+
+    LEVELS.forEach((lvl, idx) => {
+      const opt = document.createElement('option');
+      opt.value = idx;
+      opt.textContent = `${lvl.num}. ${lvl.desc.split(':')[0]}`;
+      startLevelSelect.appendChild(opt);
+
+      const btn = document.createElement('button');
+      btn.className = 'lvl-grid-btn' + (idx === 0 ? ' selected' : '');
+      btn.dataset.lvlIdx = idx;
+      btn.textContent = `${lvl.num}`;
+      btn.title = `${lvl.name}: ${lvl.desc}`;
+      btn.addEventListener('click', () => {
+        selectedModalLevelIdx = idx;
+        refreshLevelButtonsUI();
+        modalLevelDesc.textContent = `${lvl.name}: ${lvl.desc}`;
+      });
+      levelsGrid25.appendChild(btn);
+    });
+  }
+
+  let currentLevelIdx = 0;
+  let selectedModalLevelIdx = 0;
+
+  function refreshLevelButtonsUI() {
+    startLevelSelect.value = currentLevelIdx;
+    document.querySelectorAll('.lvl-grid-btn').forEach(btn => {
+      const idx = parseInt(btn.dataset.lvlIdx, 10);
+      btn.classList.toggle('selected', idx === selectedModalLevelIdx);
+      btn.classList.toggle('completed', completedLevels.has(idx));
+    });
+  }
+
+  initLevelSelectors();
 
   // Estado del juego
-  let currentLevelIdx = 0;
   let boardSize = 400;
-  let scale = 1; // boardSize / 1000
+  let scale = 1;
   let isPlaying = false;
+  let pausedForModal = false;
   let startTime = 0;
   let elapsedSec = 0;
   let timerInterval = null;
+  let portalCooldown = 0;
 
-  // Bola (en coordenadas lógicas 0..1000)
   const BALL_RADIUS = 22;
   const HOLE_RADIUS = 29;
   const GOAL_RADIUS = 32;
 
-  let ball = {
-    x: 90,
-    y: 90,
-    vx: 0,
-    vy: 0,
-    z: 1, // escala visual al caer
-    falling: false,
-    fallTarget: null
-  };
-
-  // Control de inclinación (-1 a 1 en X e Y)
+  let ball = { x: 90, y: 90, vx: 0, vy: 0, z: 1, falling: false, fallTarget: null };
   let tilt = { x: 0, y: 0 };
   let rawOrientation = { beta: 0, gamma: 0 };
   let calibration = { beta: 0, gamma: 0 };
   let useSensors = false;
 
-  // Controles alternativos (teclado y arrastre)
   const keys = {};
   let pointerDown = false;
   let pointerOrigin = { x: 0, y: 0 };
 
-  // Textura procedural de madera pre-renderizada
-  let woodPatternCanvas = document.createElement('canvas');
-  function generateWoodTexture() {
-    woodPatternCanvas.width = 512;
-    woodPatternCanvas.height = 512;
-    const wctx = woodPatternCanvas.getContext('2d');
-    wctx.fillStyle = '#edd5b1';
-    wctx.fillRect(0, 0, 512, 512);
-
-    for (let y = 0; y < 512; y += 2) {
-      const wave = Math.sin(y * 0.04) * 8 + Math.cos(y * 0.015) * 12;
-      wctx.strokeStyle = y % 6 === 0 ? 'rgba(168, 118, 62, 0.14)' : 'rgba(198, 148, 88, 0.09)';
-      wctx.lineWidth = 1.5;
-      wctx.beginPath();
-      wctx.moveTo(0, y);
-      wctx.bezierCurveTo(170, y + wave, 340, y - wave, 512, y);
-      wctx.stroke();
-    }
-  }
-  generateWoodTexture();
-
-  // Ajustar tamaño del canvas manteniendo proporción cuadrada
   function resizeBoard() {
     const wrapper = document.getElementById('game-wrapper');
     const maxW = wrapper.clientWidth - 34;
@@ -528,11 +1011,11 @@
   window.addEventListener('resize', resizeBoard);
   resizeBoard();
 
-  // Cargar nivel
   function loadLevel(idx) {
     currentLevelIdx = idx;
+    selectedModalLevelIdx = idx;
     const lvl = LEVELS[currentLevelIdx];
-    levelLabel.textContent = lvl.name;
+    levelLabel.textContent = `Nivel ${lvl.num}/25`;
     ball.x = lvl.start.x;
     ball.y = lvl.start.y;
     ball.vx = 0;
@@ -540,20 +1023,25 @@
     ball.z = 1;
     ball.falling = false;
     ball.fallTarget = null;
+    portalCooldown = 0;
     elapsedSec = 0;
     updateTimerDisplay();
+    refreshLevelButtonsUI();
   }
 
   function startGame() {
     initAudio();
     startOverlay.classList.add('hidden');
+    levelsOverlay.classList.add('hidden');
+    themeOverlay.classList.add('hidden');
     winOverlay.classList.add('hidden');
     loadLevel(currentLevelIdx);
     isPlaying = true;
+    pausedForModal = false;
     startTime = performance.now();
     clearInterval(timerInterval);
     timerInterval = setInterval(() => {
-      if (isPlaying && !ball.falling) {
+      if (isPlaying && !pausedForModal && !ball.falling) {
         elapsedSec = Math.floor((performance.now() - startTime) / 1000);
         updateTimerDisplay();
       }
@@ -566,34 +1054,22 @@
     timerLabel.textContent = `${mins}:${secs}`;
   }
 
-  // Gestión de Sensores de Orientación del Móvil
   function handleOrientation(event) {
     if (event.beta === null || event.gamma === null) return;
     rawOrientation.beta = event.beta;
     rawOrientation.gamma = event.gamma;
-
     if (!useSensors) return;
 
-    // Ajustar según orientación de pantalla (portrait vs landscape)
     const angle = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
     let dBeta = rawOrientation.beta - calibration.beta;
     let dGamma = rawOrientation.gamma - calibration.gamma;
 
     let tx = 0, ty = 0;
-    if (angle === 90) {
-      tx = dBeta;
-      ty = -dGamma;
-    } else if (angle === -90 || angle === 270) {
-      tx = -dBeta;
-      ty = dGamma;
-    } else {
-      tx = dGamma;
-      ty = dBeta;
-    }
+    if (angle === 90) { tx = dBeta; ty = -dGamma; }
+    else if (angle === -90 || angle === 270) { tx = -dBeta; ty = dGamma; }
+    else { tx = dGamma; ty = dBeta; }
 
-    // Sensibilidad: 28 grados equivale a inclinación máxima (1.0)
     const maxAngle = 28;
-    // Zona muerta pequeña para estabilidad
     const deadzone = 1.5;
     tx = Math.abs(tx) < deadzone ? 0 : tx;
     ty = Math.abs(ty) < deadzone ? 0 : ty;
@@ -607,18 +1083,13 @@
     if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
       try {
         const response = await DeviceOrientationEvent.requestPermission();
-        if (response === 'granted') {
-          activateSensorListener();
-        } else {
-          alert('Permiso denegado. Puedes jugar usando el control táctil o teclado.');
-        }
-      } catch (err) {
-        console.warn('Error solicitando permiso de sensores:', err);
-      }
+        if (response === 'granted') activateSensorListener();
+        else alert('Permiso denegado. Puedes jugar con táctil o teclado.');
+      } catch (err) { console.warn(err); }
     } else if ('DeviceOrientationEvent' in window) {
       activateSensorListener();
     } else {
-      alert('Este dispositivo no reporta sensores de inclinación. Usando modo táctil/teclado.');
+      alert('Dispositivo sin sensores de inclinación. Usando táctil/teclado.');
     }
     startGame();
   }
@@ -627,25 +1098,19 @@
     useSensors = true;
     window.addEventListener('deviceorientation', handleOrientation);
     sensorDot.classList.add('active');
-    sensorStatus.textContent = 'Sensores activos · Pulsa Calibrar si lo necesitas';
+    sensorStatus.textContent = 'Sensores activos · 25 niveles';
     setTimeout(calibrateSensors, 300);
   }
 
   function calibrateSensors() {
     calibration.beta = rawOrientation.beta;
     calibration.gamma = rawOrientation.gamma;
-    ball.vx *= 0.2;
-    ball.vy *= 0.2;
+    ball.vx *= 0.2; ball.vy *= 0.2;
     playTone(440, 'sine', 0.08, 0.12);
   }
 
-  // Controles de Teclado y Arrastre Táctil/Ratón (Fallback / Escritorio)
-  window.addEventListener('keydown', (e) => {
-    keys[e.key.toLowerCase()] = true;
-  });
-  window.addEventListener('keyup', (e) => {
-    keys[e.key.toLowerCase()] = false;
-  });
+  window.addEventListener('keydown', (e) => { keys[e.key.toLowerCase()] = true; });
+  window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
 
   canvas.addEventListener('pointerdown', (e) => {
     if (useSensors) return;
@@ -655,19 +1120,13 @@
 
   window.addEventListener('pointermove', (e) => {
     if (!pointerDown || useSensors) return;
-    const dx = e.clientX - pointerOrigin.x;
-    const dy = e.clientY - pointerOrigin.y;
     const maxDrag = 70;
-    tilt.x = Math.max(-1, Math.min(1, dx / maxDrag));
-    tilt.y = Math.max(-1, Math.min(1, dy / maxDrag));
+    tilt.x = Math.max(-1, Math.min(1, (e.clientX - pointerOrigin.x) / maxDrag));
+    tilt.y = Math.max(-1, Math.min(1, (e.clientY - pointerOrigin.y) / maxDrag));
   });
 
   window.addEventListener('pointerup', () => {
-    if (!useSensors) {
-      pointerDown = false;
-      tilt.x = 0;
-      tilt.y = 0;
-    }
+    if (!useSensors) { pointerDown = false; tilt.x = 0; tilt.y = 0; }
   });
 
   function updateManualInput() {
@@ -681,50 +1140,121 @@
     tilt.y += (ky - tilt.y) * 0.2;
   }
 
-  // Física del juego
-  function updatePhysics() {
-    // Actualizar indicador visual de burbuja
-    tiltDot.style.transform = `translate(calc(-50% + ${tilt.x * 14}px), calc(-50% + ${tilt.y * 14}px))`;
+  function pointInRect(px, py, r) {
+    return px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h;
+  }
 
-    if (!isPlaying) return;
+  function updatePhysics() {
+    tiltDot.style.transform = `translate(calc(-50% + ${tilt.x * 14}px), calc(-50% + ${tilt.y * 14}px))`;
+    if (!isPlaying || pausedForModal) return;
 
     const lvl = LEVELS[currentLevelIdx];
+    if (portalCooldown > 0) portalCooldown--;
 
-    // Animación de caída en un agujero
     if (ball.falling) {
       ball.x += (ball.fallTarget.x - ball.x) * 0.18;
       ball.y += (ball.fallTarget.y - ball.y) * 0.18;
       ball.z -= 0.05;
       if (ball.z <= 0.1) {
-        // Reaparecer en el inicio
-        ball.x = lvl.start.x;
-        ball.y = lvl.start.y;
-        ball.vx = 0;
-        ball.vy = 0;
-        ball.z = 1;
-        ball.falling = false;
-        ball.fallTarget = null;
+        ball.x = lvl.start.x; ball.y = lvl.start.y;
+        ball.vx = 0; ball.vy = 0; ball.z = 1;
+        ball.falling = false; ball.fallTarget = null;
       }
       return;
     }
 
     updateManualInput();
 
-    // Aceleración por gravedad simulada
+    // Fricción: menor en zonas de hielo
+    let onIce = false;
+    for (const iz of lvl.iceZones) {
+      if (pointInRect(ball.x, ball.y, iz)) { onIce = true; break; }
+    }
+
     const gravity = 0.52;
-    const friction = 0.968;
+    const friction = onIce ? 0.992 : 0.968;
     const restitution = 0.42;
 
-    ball.vx = (ball.vx + tilt.x * gravity) * friction;
-    ball.vy = (ball.vy + tilt.y * gravity) * friction;
+    ball.vx += tilt.x * gravity;
+    ball.vy += tilt.y * gravity;
 
-    // Sub-pasos para evitar atravesar paredes a alta velocidad
+    // Handicap 1: Ventiladores (soplan en dirección fx, fy dentro de su rectángulo)
+    for (const f of lvl.fans) {
+      if (pointInRect(ball.x, ball.y, f)) {
+        ball.vx += f.fx;
+        ball.vy += f.fy;
+      }
+    }
+
+    // Handicap 2: Rampas (aceleración constante en dirección ax, ay)
+    for (const rm of lvl.ramps) {
+      if (pointInRect(ball.x, ball.y, rm)) {
+        ball.vx += rm.ax;
+        ball.vy += rm.ay;
+      }
+    }
+
+    // Handicap 3: Imanes (atraen si strength > 0 o repelen si < 0)
+    for (const m of lvl.magnets) {
+      const dx = m.x - ball.x;
+      const dy = m.y - ball.y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist > 8 && dist < m.radius) {
+        const falloff = 1 - dist / m.radius;
+        const force = (m.strength * 0.0032) * falloff;
+        ball.vx += (dx / dist) * force;
+        ball.vy += (dy / dist) * force;
+      }
+    }
+
+    ball.vx *= friction;
+    ball.vy *= friction;
+
+    // Limitar velocidad máxima para estabilidad física
+    const maxSpeed = 16;
+    const spd = Math.sqrt(ball.vx * ball.vx + ball.vy * ball.vy);
+    if (spd > maxSpeed) {
+      ball.vx = (ball.vx / spd) * maxSpeed;
+      ball.vy = (ball.vy / spd) * maxSpeed;
+    }
+
+    // Handicap 4: Muelles (impulsan la bola al tocarlos)
+    for (const sp of lvl.springs) {
+      const dx = ball.x - sp.x;
+      const dy = ball.y - sp.y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < BALL_RADIUS + sp.r) {
+        ball.vx = sp.vx;
+        ball.vy = sp.vy;
+        playSpring();
+      }
+    }
+
+    // Handicap 5: Portales de teletransporte
+    if (portalCooldown === 0) {
+      for (const pt of lvl.portals) {
+        const d1 = Math.hypot(ball.x - pt.x1, ball.y - pt.y1);
+        const d2 = Math.hypot(ball.x - pt.x2, ball.y - pt.y2);
+        if (d1 < pt.r) {
+          ball.x = pt.x2; ball.y = pt.y2;
+          portalCooldown = 35;
+          playPortal();
+          break;
+        } else if (d2 < pt.r) {
+          ball.x = pt.x1; ball.y = pt.y1;
+          portalCooldown = 35;
+          playPortal();
+          break;
+        }
+      }
+    }
+
+    // Sub-pasos para colisiones sólidas
     const steps = 3;
     for (let s = 0; s < steps; s++) {
       ball.x += ball.vx / steps;
       ball.y += ball.vy / steps;
 
-      // Colisión con bordes exteriores del tablero (0..1000)
       if (ball.x - BALL_RADIUS < 0) {
         ball.x = BALL_RADIUS;
         if (ball.vx < -1.5) playBump(Math.abs(ball.vx));
@@ -745,7 +1275,6 @@
         ball.vy = -ball.vy * restitution;
       }
 
-      // Colisión Círculo-Rectángulo contra paredes internas
       for (const w of lvl.walls) {
         const closestX = Math.max(w.x, Math.min(ball.x, w.x + w.w));
         const closestY = Math.max(w.y, Math.min(ball.y, w.y + w.h));
@@ -772,12 +1301,11 @@
       }
     }
 
-    // Comprobar caída en agujeros
+    // Agujeros
     for (const h of lvl.holes) {
       const dx = ball.x - h.x;
       const dy = ball.y - h.y;
       const dist = Math.sqrt(dx * dx + dy * dy);
-      // Efecto de atracción leve en el borde del bisel del agujero
       if (dist < HOLE_RADIUS * 1.15 && dist > HOLE_RADIUS * 0.62) {
         ball.vx -= (dx / dist) * 0.14;
         ball.vy -= (dy / dist) * 0.14;
@@ -790,163 +1318,301 @@
       }
     }
 
-    // Comprobar llegada a meta (FINISH)
+    // Meta
     const gdx = ball.x - lvl.goal.x;
     const gdy = ball.y - lvl.goal.y;
-    if (Math.sqrt(gdx * gdx + gdy * gdy) < GOAL_RADIUS * 0.85) {
+    if (Math.hypot(gdx, gdy) < GOAL_RADIUS * 0.85) {
       isPlaying = false;
       clearInterval(timerInterval);
+      completedLevels.add(currentLevelIdx);
+      refreshLevelButtonsUI();
       playWin();
-      winStats.textContent = `${lvl.name} completado en ${timerLabel.textContent}`;
+      winStats.textContent = `${lvl.name} · ${lvl.desc} — Tiempo: ${timerLabel.textContent}`;
       winOverlay.classList.remove('hidden');
     }
   }
 
-  // Renderizado del tablero
-  function draw() {
-    const lvl = LEVELS[currentLevelIdx];
-    ctx.clearRect(0, 0, boardSize, boardSize);
-
-    // 1. Fondo de madera
-    ctx.drawImage(woodPatternCanvas, 0, 0, boardSize, boardSize);
-
-    // 2. Camino guía pintado (estilo clásico discontinuo)
-    if (lvl.path && lvl.path.length > 1) {
-      ctx.save();
-      ctx.strokeStyle = 'rgba(44, 34, 24, 0.35)';
-      ctx.lineWidth = 10 * scale;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.setLineDash([16 * scale, 14 * scale]);
-      ctx.beginPath();
-      ctx.moveTo(lvl.path[0].x * scale, lvl.path[0].y * scale);
-      for (let i = 1; i < lvl.path.length; i++) {
-        ctx.lineTo(lvl.path[i].x * scale, lvl.path[i].y * scale);
+  function drawAmbientEffects(now) {
+    const t = now * 0.002;
+    if (currentThemeKey === 'water') {
+      ctx.save(); ctx.strokeStyle = 'rgba(224, 242, 254, 0.25)'; ctx.lineWidth = 1.5 * scale;
+      for (const p of animatedParticles) {
+        p.y -= p.speed; if (p.y < -20) p.y = 1020;
+        ctx.beginPath(); ctx.arc((p.x + Math.sin(t + p.phase) * 18) * scale, p.y * scale, p.r * scale, 0, Math.PI * 2); ctx.stroke();
       }
+      ctx.restore();
+    } else if (currentThemeKey === 'galaxy') {
+      ctx.save();
+      for (const p of animatedParticles) {
+        const alpha = 0.25 + 0.75 * Math.abs(Math.sin(t * 1.3 + p.phase));
+        ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
+        ctx.beginPath(); ctx.arc(p.x * scale, p.y * scale, p.r * scale, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    } else if (currentThemeKey === 'lava') {
+      ctx.save();
+      for (const p of animatedParticles) {
+        const alpha = 0.3 + 0.6 * Math.abs(Math.sin(t * 2 + p.phase));
+        ctx.fillStyle = `rgba(251, 146, 60, ${alpha.toFixed(2)})`;
+        ctx.beginPath(); ctx.arc((p.x + Math.sin(t + p.phase) * 10) * scale, p.y * scale, p.r * scale, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    } else if (currentThemeKey === 'ice') {
+      ctx.save();
+      for (const p of animatedParticles) {
+        const alpha = 0.2 + 0.7 * Math.abs(Math.sin(t * 1.5 + p.phase));
+        const cx = p.x * scale, cy = p.y * scale, r = p.r * scale * 1.5;
+        ctx.beginPath(); ctx.moveTo(cx - r, cy); ctx.lineTo(cx + r, cy); ctx.moveTo(cx, cy - r); ctx.lineTo(cx, cy + r);
+        ctx.strokeStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`; ctx.lineWidth = 1.4 * scale; ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawHandicaps(lvl, now) {
+    const pulse = 0.5 + 0.5 * Math.sin(now * 0.008);
+
+    // 1. Zonas de Hielo
+    for (const iz of lvl.iceZones) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(125, 211, 252, 0.28)';
+      ctx.strokeStyle = 'rgba(224, 242, 254, 0.65)';
+      ctx.lineWidth = 1.5 * scale;
+      ctx.beginPath(); ctx.roundRect(iz.x * scale, iz.y * scale, iz.w * scale, iz.h * scale, 8 * scale);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.6)';
+      ctx.font = `bold ${Math.max(9, Math.round(14 * scale))}px sans-serif`;
+      ctx.fillText('🧊 HIELO', (iz.x + 12) * scale, (iz.y + 20) * scale);
+      ctx.restore();
+    }
+
+    // 2. Rampas aceleradoras con flechas animadas
+    for (const rm of lvl.ramps) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(245, 158, 11, 0.18)';
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.6)';
+      ctx.setLineDash([8 * scale, 6 * scale]);
+      ctx.lineWidth = 1.8 * scale;
+      ctx.beginPath(); ctx.roundRect(rm.x * scale, rm.y * scale, rm.w * scale, rm.h * scale, 8 * scale);
+      ctx.fill(); ctx.stroke();
+      ctx.setLineDash([]);
+
+      const ang = Math.atan2(rm.ay, rm.ax);
+      const cx = (rm.x + rm.w / 2) * scale;
+      const cy = (rm.y + rm.h / 2) * scale;
+      ctx.translate(cx + Math.cos(ang) * pulse * 10 * scale, cy + Math.sin(ang) * pulse * 10 * scale);
+      ctx.rotate(ang);
+      ctx.strokeStyle = 'rgba(254, 240, 138, 0.85)';
+      ctx.lineWidth = 2.5 * scale;
+      ctx.beginPath();
+      ctx.moveTo(-12 * scale, -10 * scale); ctx.lineTo(6 * scale, 0); ctx.lineTo(-12 * scale, 10 * scale);
       ctx.stroke();
       ctx.restore();
     }
 
-    // 3. Etiquetas START y FINISH grabadas en la madera
-    ctx.save();
-    ctx.fillStyle = 'rgba(62, 39, 18, 0.75)';
-    ctx.font = `bold ${Math.max(10, Math.round(24 * scale))}px sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.fillText('START', lvl.start.x * scale, (lvl.start.y - 34) * scale);
+    // 3. Ventiladores con líneas de flujo de aire
+    for (const f of lvl.fans) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(186, 230, 253, 0.15)';
+      ctx.strokeStyle = 'rgba(125, 211, 252, 0.55)';
+      ctx.lineWidth = 1.5 * scale;
+      ctx.beginPath(); ctx.roundRect(f.x * scale, f.y * scale, f.w * scale, f.h * scale, 8 * scale);
+      ctx.fill(); ctx.stroke();
 
-    // Zona de meta (FINISH)
-    const gx = lvl.goal.x * scale;
-    const gy = lvl.goal.y * scale;
-    const gr = GOAL_RADIUS * scale;
-    const goalGrad = ctx.createRadialGradient(gx, gy, 2, gx, gy, gr);
-    goalGrad.addColorStop(0, '#16a34a');
-    goalGrad.addColorStop(0.7, '#15803d');
-    goalGrad.addColorStop(1, '#14532d');
-    ctx.beginPath();
-    ctx.arc(gx, gy, gr, 0, Math.PI * 2);
-    ctx.fillStyle = goalGrad;
-    ctx.fill();
-    ctx.lineWidth = 2 * scale;
-    ctx.strokeStyle = '#86efac';
-    ctx.stroke();
-
-    ctx.fillStyle = '#14532d';
-    ctx.fillText('FINISH', gx, (lvl.goal.y - 38) * scale);
-    ctx.restore();
-
-    // 4. Agujeros con bisel y profundidad
-    for (const h of lvl.holes) {
-      const hx = h.x * scale;
-      const hy = h.y * scale;
-      const hr = HOLE_RADIUS * scale;
-
-      // Bisel exterior claro
-      ctx.beginPath();
-      ctx.arc(hx, hy, hr + 2.5 * scale, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(255, 245, 225, 0.45)';
-      ctx.fill();
-
-      // Interior oscuro del agujero
-      const holeGrad = ctx.createRadialGradient(hx - hr * 0.25, hy - hr * 0.25, hr * 0.1, hx, hy, hr);
-      holeGrad.addColorStop(0, '#090502');
-      holeGrad.addColorStop(0.8, '#1f1208');
-      holeGrad.addColorStop(1, '#3b2310');
-      ctx.beginPath();
-      ctx.arc(hx, hy, hr, 0, Math.PI * 2);
-      ctx.fillStyle = holeGrad;
-      ctx.fill();
+      const ang = Math.atan2(f.fy, f.fx);
+      const offset = ((now * 0.08) % 36) * scale;
+      ctx.strokeStyle = 'rgba(224, 242, 254, 0.5)';
+      ctx.lineWidth = 1.8 * scale;
+      for (let k = -1; k <= 1; k++) {
+        const bx = (f.x + f.w * 0.5 + k * 65) * scale + Math.cos(ang) * offset * 0.4;
+        const by = (f.y + f.h * 0.5) * scale + Math.sin(ang) * offset * 0.4;
+        ctx.beginPath();
+        ctx.arc(bx, by, 7 * scale, ang - 0.8, ang + 0.8);
+        ctx.stroke();
+      }
+      ctx.restore();
     }
 
-    // 5. Paredes de listones de madera con sombra proyectada
-    for (const w of lvl.walls) {
-      const wx = w.x * scale;
-      const wy = w.y * scale;
-      const ww = w.w * scale;
-      const wh = w.h * scale;
+    // 4. Imanes (anillo de influencia y núcleo magnético)
+    for (const m of lvl.magnets) {
+      ctx.save();
+      const mx = m.x * scale, my = m.y * scale, mr = m.radius * scale;
+      const isAttract = m.strength > 0;
+      const grad = ctx.createRadialGradient(mx, my, 4 * scale, mx, my, mr);
+      grad.addColorStop(0, isAttract ? 'rgba(239, 68, 68, 0.35)' : 'rgba(59, 130, 246, 0.35)');
+      grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.fill();
 
-      // Sombra del listón
-      ctx.fillStyle = 'rgba(35, 18, 5, 0.38)';
-      ctx.beginPath();
-      ctx.roundRect(wx + 4 * scale, wy + 5 * scale, ww, wh, 5 * scale);
-      ctx.fill();
+      ctx.fillStyle = isAttract ? '#dc2626' : '#2563eb';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2 * scale;
+      ctx.beginPath(); ctx.arc(mx, my, 12 * scale, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-      // Cuerpo del listón
-      const wallGrad = ctx.createLinearGradient(wx, wy, wx + ww, wy + wh);
-      wallGrad.addColorStop(0, '#b88246');
-      wallGrad.addColorStop(0.5, '#9c6731');
-      wallGrad.addColorStop(1, '#784b1e');
-      ctx.fillStyle = wallGrad;
-      ctx.beginPath();
-      ctx.roundRect(wx, wy, ww, wh, 5 * scale);
-      ctx.fill();
-
-      ctx.strokeStyle = '#5c3612';
-      ctx.lineWidth = 1.2 * scale;
-      ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.font = `bold ${Math.max(9, Math.round(12 * scale))}px sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(isAttract ? '🧲' : '⚡', mx, my + 0.5 * scale);
+      ctx.restore();
     }
 
-    // 6. Bola metálica (esfera de acero pulido con sombra dinámica)
-    const bx = ball.x * scale;
-    const by = ball.y * scale;
-    const br = BALL_RADIUS * scale * Math.max(0.1, ball.z);
+    // 5. Muelles
+    for (const sp of lvl.springs) {
+      ctx.save();
+      const sx = sp.x * scale, sy = sp.y * scale, sr = sp.r * scale;
+      ctx.fillStyle = '#eab308';
+      ctx.strokeStyle = '#fef08a';
+      ctx.lineWidth = 2 * scale;
+      ctx.beginPath(); ctx.arc(sx, sy, sr * (0.92 + pulse * 0.12), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-    if (!ball.falling) {
-      // Sombra desplazada según inclinación
-      ctx.beginPath();
-      ctx.arc(bx + (5 + tilt.x * 4) * scale, by + (6 + tilt.y * 4) * scale, br * 0.96, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(25, 12, 3, 0.42)';
-      ctx.fill();
+      const ang = Math.atan2(sp.vy, sp.vx);
+      ctx.translate(sx, sy); ctx.rotate(ang);
+      ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 2.5 * scale;
+      ctx.beginPath(); ctx.moveTo(-6 * scale, 0); ctx.lineTo(8 * scale, 0); ctx.lineTo(3 * scale, -5 * scale); ctx.moveTo(8 * scale, 0); ctx.lineTo(3 * scale, 5 * scale); ctx.stroke();
+      ctx.restore();
     }
 
-    const ballGrad = ctx.createRadialGradient(
-      bx - br * 0.35, by - br * 0.35, br * 0.08,
-      bx, by, br
-    );
-    ballGrad.addColorStop(0, '#ffffff');
-    ballGrad.addColorStop(0.25, '#e2e8f0');
-    ballGrad.addColorStop(0.65, '#64748b');
-    ballGrad.addColorStop(1, '#1e293b');
-
-    ctx.beginPath();
-    ctx.arc(bx, by, br, 0, Math.PI * 2);
-    ctx.fillStyle = ballGrad;
-    ctx.fill();
+    // 6. Portales (parejas conectadas)
+    for (const pt of lvl.portals) {
+      const drawPortalCircle = (px, py, colorMain, colorRing) => {
+        ctx.save();
+        const x = px * scale, y = py * scale, r = pt.r * scale;
+        const g = ctx.createRadialGradient(x, y, 2 * scale, x, y, r);
+        g.addColorStop(0, '#ffffff'); g.addColorStop(0.45, colorMain); g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(x, y, r * (0.9 + pulse * 0.12), 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = colorRing; ctx.lineWidth = 2 * scale;
+        ctx.beginPath(); ctx.arc(x, y, r * 0.75, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      };
+      drawPortalCircle(pt.x1, pt.y1, '#a855f7', '#e9d5ff');
+      drawPortalCircle(pt.x2, pt.y2, '#06b6d4', '#cffafe');
+    }
   }
 
-  function loop() {
+  function draw(now = 0) {
+    const lvl = LEVELS[currentLevelIdx];
+    const tb = currentTheme.board;
+    ctx.clearRect(0, 0, boardSize, boardSize);
+
+    // 1. Fondo y efectos ambientales
+    ctx.drawImage(boardPatternCanvas, 0, 0, boardSize, boardSize);
+    drawAmbientEffects(now);
+
+    // 1b. Handicaps del nivel
+    drawHandicaps(lvl, now);
+
+    // 2. START y FINISH
+    ctx.save();
+    ctx.fillStyle = tb.textColor;
+    ctx.font = `bold ${Math.max(10, Math.round(22 * scale))}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillText('START', lvl.start.x * scale, (lvl.start.y - 32) * scale);
+
+    const gx = lvl.goal.x * scale, gy = lvl.goal.y * scale, gr = GOAL_RADIUS * scale;
+    const goalGrad = ctx.createRadialGradient(gx, gy, 2, gx, gy, gr);
+    goalGrad.addColorStop(0, tb.goalGrad[0]); goalGrad.addColorStop(0.7, tb.goalGrad[1]); goalGrad.addColorStop(1, tb.goalGrad[2]);
+    ctx.beginPath(); ctx.arc(gx, gy, gr, 0, Math.PI * 2); ctx.fillStyle = goalGrad; ctx.fill();
+    ctx.lineWidth = 2.2 * scale; ctx.strokeStyle = tb.goalStroke; ctx.stroke();
+
+    ctx.fillStyle = tb.textColor;
+    ctx.fillText('FINISH', gx, (lvl.goal.y - 36) * scale);
+    ctx.restore();
+
+    // 3. Agujeros
+    for (const h of lvl.holes) {
+      const hx = h.x * scale, hy = h.y * scale, hr = HOLE_RADIUS * scale;
+      ctx.beginPath(); ctx.arc(hx, hy, hr + 2.5 * scale, 0, Math.PI * 2); ctx.fillStyle = tb.holeRim; ctx.fill();
+      const holeGrad = ctx.createRadialGradient(hx - hr * 0.25, hy - hr * 0.25, hr * 0.1, hx, hy, hr);
+      holeGrad.addColorStop(0, tb.holeGrad[0]); holeGrad.addColorStop(0.75, tb.holeGrad[1]); holeGrad.addColorStop(1, tb.holeGrad[2]);
+      ctx.beginPath(); ctx.arc(hx, hy, hr, 0, Math.PI * 2); ctx.fillStyle = holeGrad; ctx.fill();
+    }
+
+    // 4. Paredes
+    for (const w of lvl.walls) {
+      const wx = w.x * scale, wy = w.y * scale, ww = w.w * scale, wh = w.h * scale;
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+      ctx.beginPath(); ctx.roundRect(wx + 4 * scale, wy + 5 * scale, ww, wh, 5 * scale); ctx.fill();
+
+      const wallGrad = ctx.createLinearGradient(wx, wy, wx + ww, wy + wh);
+      wallGrad.addColorStop(0, tb.wallGrad[0]); wallGrad.addColorStop(0.5, tb.wallGrad[1]); wallGrad.addColorStop(1, tb.wallGrad[2]);
+      ctx.fillStyle = wallGrad;
+      ctx.beginPath(); ctx.roundRect(wx, wy, ww, wh, 5 * scale); ctx.fill();
+      ctx.strokeStyle = tb.wallBorder; ctx.lineWidth = 1.4 * scale; ctx.stroke();
+    }
+
+    // 5. Bola
+    const bx = ball.x * scale, by = ball.y * scale, br = BALL_RADIUS * scale * Math.max(0.1, ball.z);
+    if (!ball.falling) {
+      ctx.beginPath();
+      ctx.arc(bx + (5 + tilt.x * 4) * scale, by + (6 + tilt.y * 4) * scale, br * 0.96, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.42)'; ctx.fill();
+    }
+
+    const ballGrad = ctx.createRadialGradient(bx - br * 0.35, by - br * 0.35, br * 0.08, bx, by, br);
+    ballGrad.addColorStop(0, tb.ballGrad[0]); ballGrad.addColorStop(0.28, tb.ballGrad[1]);
+    ballGrad.addColorStop(0.68, tb.ballGrad[2]); ballGrad.addColorStop(1, tb.ballGrad[3]);
+    ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fillStyle = ballGrad; ctx.fill();
+  }
+
+  function loop(now) {
     updatePhysics();
-    draw();
+    draw(now);
     requestAnimationFrame(loop);
   }
 
-  // Eventos de Botones
-  document.querySelectorAll('.level-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('selected'));
-      btn.classList.add('selected');
-      currentLevelIdx = parseInt(btn.dataset.lvl, 10);
+  // Eventos de UI
+  startLevelSelect.addEventListener('change', (e) => {
+    currentLevelIdx = parseInt(e.target.value, 10);
+    selectedModalLevelIdx = currentLevelIdx;
+    loadLevel(currentLevelIdx);
+  });
+
+  function openLevelsModal() {
+    pausedForModal = true;
+    selectedModalLevelIdx = currentLevelIdx;
+    modalLevelDesc.textContent = `${LEVELS[currentLevelIdx].name}: ${LEVELS[currentLevelIdx].desc}`;
+    refreshLevelButtonsUI();
+    levelsOverlay.classList.remove('hidden');
+  }
+
+  document.getElementById('btn-levels').addEventListener('click', openLevelsModal);
+  document.getElementById('level-label').addEventListener('click', openLevelsModal);
+  document.getElementById('btn-open-levels-start').addEventListener('click', () => {
+    selectedModalLevelIdx = currentLevelIdx;
+    modalLevelDesc.textContent = `${LEVELS[currentLevelIdx].name}: ${LEVELS[currentLevelIdx].desc}`;
+    refreshLevelButtonsUI();
+    levelsOverlay.classList.remove('hidden');
+  });
+
+  document.getElementById('btn-close-levels').addEventListener('click', () => {
+    pausedForModal = false;
+    levelsOverlay.classList.add('hidden');
+  });
+
+  document.getElementById('btn-play-selected-level').addEventListener('click', () => {
+    currentLevelIdx = selectedModalLevelIdx;
+    levelsOverlay.classList.add('hidden');
+    if (startOverlay.classList.contains('hidden')) {
+      startGame();
+    } else {
       loadLevel(currentLevelIdx);
-    });
+    }
+  });
+
+  document.getElementById('btn-themes').addEventListener('click', () => {
+    if (themeOverlay.classList.contains('hidden')) {
+      pausedForModal = true;
+      themeOverlay.classList.remove('hidden');
+    } else {
+      pausedForModal = false;
+      themeOverlay.classList.add('hidden');
+    }
+  });
+
+  document.getElementById('btn-close-themes').addEventListener('click', () => {
+    pausedForModal = false;
+    themeOverlay.classList.add('hidden');
   });
 
   document.getElementById('btn-start-sensors').addEventListener('click', enableSensors);
@@ -969,7 +1635,6 @@
 
   document.getElementById('btn-replay').addEventListener('click', startGame);
 
-  // Inicializar vista
   loadLevel(0);
   requestAnimationFrame(loop);
 })();
