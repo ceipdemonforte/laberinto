@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Laberinto Clásico de Madera</title>
+<style>
+  :root {
+    --wood-dark: #4a2e16;
+    --wood-mid: #8b5a2b;
+    --wood-light: #e3c193;
+    --wood-board: #edd5b1;
+    --ui-bg: rgba(42, 24, 10, 0.92);
+    --accent: #f59e0b;
+    --accent-hover: #d97706;
+    --text-light: #fef3c7;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+
+  body {
+    background: radial-gradient(circle at center, #2c1b0e 0%, #140b04 100%);
+    color: var(--text-light);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    height: 100dvh;
+    overflow: hidden;
+    padding: 10px;
+  }
+
+  /* Barra superior */
+  header {
+    width: 100%;
+    max-width: 560px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--ui-bg);
+    border: 2px solid var(--wood-mid);
+    border-radius: 12px;
+    padding: 8px 14px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    gap: 8px;
+  }
+
+  .stat-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+
+  .badge {
+    background: rgba(255,255,255,0.1);
+    padding: 4px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+
+  .controls-top {
+    display: flex;
+    gap: 6px;
+  }
+
+  button {
+    background: var(--wood-mid);
+    color: #fff;
+    border: 1px solid #b87a3d;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.1s, background 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  button:active {
+    transform: scale(0.95);
+  }
+
+  button.primary {
+    background: var(--accent);
+    color: #291504;
+    border-color: #fbbf24;
+    font-size: 1rem;
+    padding: 12px 20px;
+    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.4);
+  }
+
+  button.primary:hover {
+    background: var(--accent-hover);
+  }
+
+  /* Contenedor del tablero */
+  #game-wrapper {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    max-width: 560px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 8px 0;
+  }
+
+  #board-frame {
+    position: relative;
+    padding: 14px;
+    background: linear-gradient(135deg, #9c6635 0%, #6b421e 50%, #4e2f14 100%);
+    border-radius: 18px;
+    box-shadow:
+      0 20px 40px rgba(0,0,0,0.75),
+      inset 0 2px 4px rgba(255,255,255,0.25),
+      inset 0 -3px 6px rgba(0,0,0,0.6);
+    border: 3px solid #3b220d;
+  }
+
+  canvas {
+    display: block;
+    border-radius: 8px;
+    background: var(--wood-board);
+    box-shadow: inset 0 0 18px rgba(74, 46, 22, 0.45);
+  }
+
+  /* Barra inferior */
+  footer {
+    width: 100%;
+    max-width: 560px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--ui-bg);
+    border: 2px solid var(--wood-mid);
+    border-radius: 12px;
+    padding: 8px 14px;
+    font-size: 0.82rem;
+  }
+
+  .status-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-right: 6px;
+    background: #ef4444;
+  }
+
+  .status-dot.active {
+    background: #22c55e;
+    box-shadow: 0 0 8px #22c55e;
+  }
+
+  /* Indicador de inclinación (Nivel de burbuja) */
+  #tilt-indicator {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 2px solid var(--wood-light);
+    background: rgba(0,0,0,0.35);
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  #tilt-indicator::before, #tilt-indicator::after {
+    content: "";
+    position: absolute;
+    background: rgba(255,255,255,0.2);
+  }
+
+  #tilt-indicator::before {
+    top: 50%; left: 4px; right: 4px; height: 1px;
+  }
+
+  #tilt-indicator::after {
+    left: 50%; top: 4px; bottom: 4px; width: 1px;
+  }
+
+  #tilt-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 6px var(--accent);
+  }
+
+  /* Overlays / Modales */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(22, 12, 4, 0.86);
+    backdrop-filter: blur(4px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    border-radius: 14px;
+    z-index: 10;
+    gap: 14px;
+  }
+
+  .overlay.hidden {
+    display: none;
+  }
+
+  .overlay h2 {
+    font-size: 1.55rem;
+    color: #fbbf24;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.8);
+  }
+
+  .overlay p {
+    font-size: 0.92rem;
+    line-height: 1.45;
+    color: #f3e8d2;
+    max-width: 340px;
+  }
+
+  .level-selector {
+    display: flex;
+    gap: 8px;
+    margin: 4px 0;
+  }
+
+  .level-btn {
+    padding: 6px 12px;
+    background: rgba(255,255,255,0.1);
+  }
+
+  .level-btn.selected {
+    background: var(--accent);
+    color: #291504;
+    border-color: #fbbf24;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="stat-group">
+    <span class="badge" id="level-label">Nivel 1</span>
+    <span class="badge" id="timer-label">00:00</span>
+  </div>
+  <div class="controls-top">
+    <button id="btn-calibrate" title="Fijar inclinación neutra actual">🎯 Calibrar</button>
+    <button id="btn-reset" title="Reiniciar nivel">↺</button>
+    <button id="btn-sound" title="Silenciar/Activar sonido">🔊</button>
+  </div>
+</header>
+
+<div id="game-wrapper">
+  <div id="board-frame">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Pantalla de Inicio -->
+    <div id="start-overlay" class="overlay">
+      <h2>🪵 Laberinto de Madera</h2>
+      <p>Inclina tu móvil con suavidad para guiar la bola metálica desde <strong>START</strong> hasta <strong>FINISH</strong> evitando los agujeros.</p>
+      <div class="level-selector">
+        <button class="level-btn selected" data-lvl="0">Nivel 1</button>
+        <button class="level-btn" data-lvl="1">Nivel 2</button>
+        <button class="level-btn" data-lvl="2">Nivel 3</button>
+      </div>
+      <button id="btn-start-sensors" class="primary">📱 Activar Sensores y Jugar</button>
+      <button id="btn-start-manual">🖱️ Jugar con Táctil / Teclado</button>
+    </div>
+
+    <!-- Pantalla de Victoria -->
+    <div id="win-overlay" class="overlay hidden">
+      <h2>🏆 ¡Meta Alcanzada!</h2>
+      <p id="win-stats">Tiempo: 00:00</p>
+      <button id="btn-next-level" class="primary">Siguiente Nivel ➔</button>
+      <button id="btn-replay">Repetir Nivel</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div>
+    <span class="status-dot" id="sensor-dot"></span>
+    <span id="sensor-status">Modo táctil / teclado (arrastra o usa flechas)</span>
+  </div>
+  <div id="tilt-indicator" title="Inclinación del tablero">
+    <div id="tilt-dot"></div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+
+  // Referencias UI
+  const startOverlay = document.getElementById('start-overlay');
+  const winOverlay = document.getElementById('win-overlay');
+  const levelLabel = document.getElementById('level-label');
+  const timerLabel = document.getElementById('timer-label');
+  const winStats = document.getElementById('win-stats');
+  const sensorDot = document.getElementById('sensor-dot');
+  const sensorStatus = document.getElementById('sensor-status');
+  const tiltDot = document.getElementById('tilt-dot');
+
+  // Sistema de Audio Sintetizado (Web Audio API)
+  let audioCtx = null;
+  let soundEnabled = true;
+
+  function initAudio() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+  }
+
+  function playTone(freq, type, duration, vol = 0.15, slideTo = null) {
+    if (!soundEnabled || !audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    if (slideTo) {
+      osc.frequency.exponentialRampToValueAtTime(slideTo, audioCtx.currentTime + duration);
+    }
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  }
+
+  function playBump(speed) {
+    const vol = Math.min(0.25, speed * 0.04);
+    if (vol > 0.02) playTone(130, 'triangle', 0.07, vol, 65);
+  }
+
+  function playFall() {
+    playTone(320, 'sine', 0.45, 0.22, 55);
+  }
+
+  function playWin() {
+    playTone(523.25, 'triangle', 0.15, 0.2);
+    setTimeout(() => playTone(659.25, 'triangle', 0.15, 0.2), 120);
+    setTimeout(() => playTone(783.99, 'triangle', 0.35, 0.25), 240);
+  }
+
+  // Definición de Niveles (coordenadas normalizadas 0..1000)
+  // Cada nivel tiene: start {x, y}, goal {x, y}, walls [{x, y, w, h}], holes [{x, y}], path [{x, y}]
+  const LEVELS = [
+    {
+      name: "Nivel 1",
+      start: { x: 90, y: 90 },
+      goal: { x: 900, y: 900 },
+      walls: [
+        // Paredes horizontales y verticales formando un recorrido clásico
+        { x: 0, y: 180, w: 760, h: 24 },
+        { x: 240, y: 360, w: 760, h: 24 },
+        { x: 0, y: 540, w: 760, h: 24 },
+        { x: 240, y: 720, w: 760, h: 24 },
+        // Pequeños topes internos
+        { x: 480, y: 0, w: 22, h: 90 },
+        { x: 520, y: 270, w: 22, h: 90 },
+        { x: 440, y: 564, w: 22, h: 85 }
+      ],
+      holes: [
+        { x: 280, y: 65 }, { x: 650, y: 120 }, { x: 910, y: 180 },
+        { x: 820, y: 270 }, { x: 380, y: 245 }, { x: 110, y: 360 },
+        { x: 190, y: 465 }, { x: 590, y: 430 }, { x: 890, y: 540 },
+        { x: 760, y: 635 }, { x: 310, y: 655 }, { x: 100, y: 730 },
+        { x: 260, y: 915 }, { x: 640, y: 810 }
+      ],
+      path: [
+        { x: 90, y: 90 }, { x: 880, y: 90 }, { x: 880, y: 270 },
+        { x: 120, y: 270 }, { x: 120, y: 450 }, { x: 880, y: 450 },
+        { x: 880, y: 630 }, { x: 120, y: 630 }, { x: 120, y: 850 },
+        { x: 900, y: 900 }
+      ]
+    },
+    {
+      name: "Nivel 2",
+      start: { x: 85, y: 915 },
+      goal: { x: 500, y: 500 },
+      walls: [
+        // Espiral hacia el centro
+        { x: 180, y: 180, w: 24, h: 820 },
+        { x: 180, y: 180, w: 640, h: 24 },
+        { x: 796, y: 180, w: 24, h: 640 },
+        { x: 360, y: 796, w: 460, h: 24 },
+        { x: 360, y: 360, w: 24, h: 460 },
+        { x: 360, y: 360, w: 280, h: 24 },
+        { x: 616, y: 360, w: 24, h: 260 }
+      ],
+      holes: [
+        { x: 55, y: 680 }, { x: 125, y: 440 }, { x: 60, y: 190 },
+        { x: 350, y: 60 }, { x: 640, y: 120 }, { x: 930, y: 160 },
+        { x: 870, y: 460 }, { x: 935, y: 760 }, { x: 720, y: 935 },
+        { x: 420, y: 880 }, { x: 240, y: 660 }, { x: 300, y: 410 },
+        { x: 510, y: 245 }, { x: 730, y: 320 }, { x: 725, y: 680 },
+        { x: 460, y: 720 }, { x: 430, y: 460 }
+      ],
+      path: [
+        { x: 85, y: 915 }, { x: 90, y: 90 }, { x: 910, y: 90 },
+        { x: 910, y: 910 }, { x: 270, y: 910 }, { x: 270, y: 270 },
+        { x: 710, y: 270 }, { x: 710, y: 710 }, { x: 450, y: 710 },
+        { x: 450, y: 460 }, { x: 540, y: 460 }, { x: 500, y: 500 }
+      ]
+    },
+    {
+      name: "Nivel 3",
+      start: { x: 85, y: 85 },
+      goal: { x: 915, y: 85 },
+      walls: [
+        { x: 170, y: 0, w: 22, h: 780 },
+        { x: 340, y: 220, w: 22, h: 780 },
+        { x: 510, y: 0, w: 22, h: 780 },
+        { x: 680, y: 220, w: 22, h: 780 },
+        { x: 830, y: 0, w: 22, h: 760 }
+      ],
+      holes: [
+        { x: 55, y: 290 }, { x: 115, y: 520 }, { x: 55, y: 740 },
+        { x: 165, y: 920 }, { x: 285, y: 720 }, { x: 225, y: 460 },
+        { x: 285, y: 220 }, { x: 410, y: 70 }, { x: 395, y: 360 },
+        { x: 455, y: 630 }, { x: 400, y: 880 }, { x: 595, y: 880 },
+        { x: 565, y: 580 }, { x: 625, y: 310 }, { x: 600, y: 80 },
+        { x: 765, y: 260 }, { x: 735, y: 540 }, { x: 775, y: 820 },
+        { x: 935, y: 640 }, { x: 890, y: 360 }
+      ],
+      path: [
+        { x: 85, y: 85 }, { x: 85, y: 890 }, { x: 255, y: 890 },
+        { x: 255, y: 110 }, { x: 425, y: 110 }, { x: 425, y: 890 },
+        { x: 595, y: 890 }, { x: 595, y: 110 }, { x: 760, y: 110 },
+        { x: 760, y: 890 }, { x: 915, y: 890 }, { x: 915, y: 85 }
+      ]
+    }
+  ];
+
+  // Estado del juego
+  let currentLevelIdx = 0;
+  let boardSize = 400;
+  let scale = 1; // boardSize / 1000
+  let isPlaying = false;
+  let startTime = 0;
+  let elapsedSec = 0;
+  let timerInterval = null;
+
+  // Bola (en coordenadas lógicas 0..1000)
+  const BALL_RADIUS = 22;
+  const HOLE_RADIUS = 29;
+  const GOAL_RADIUS = 32;
+
+  let ball = {
+    x: 90,
+    y: 90,
+    vx: 0,
+    vy: 0,
+    z: 1, // escala visual al caer
+    falling: false,
+    fallTarget: null
+  };
+
+  // Control de inclinación (-1 a 1 en X e Y)
+  let tilt = { x: 0, y: 0 };
+  let rawOrientation = { beta: 0, gamma: 0 };
+  let calibration = { beta: 0, gamma: 0 };
+  let useSensors = false;
+
+  // Controles alternativos (teclado y arrastre)
+  const keys = {};
+  let pointerDown = false;
+  let pointerOrigin = { x: 0, y: 0 };
+
+  // Textura procedural de madera pre-renderizada
+  let woodPatternCanvas = document.createElement('canvas');
+  function generateWoodTexture() {
+    woodPatternCanvas.width = 512;
+    woodPatternCanvas.height = 512;
+    const wctx = woodPatternCanvas.getContext('2d');
+    wctx.fillStyle = '#edd5b1';
+    wctx.fillRect(0, 0, 512, 512);
+
+    for (let y = 0; y < 512; y += 2) {
+      const wave = Math.sin(y * 0.04) * 8 + Math.cos(y * 0.015) * 12;
+      wctx.strokeStyle = y % 6 === 0 ? 'rgba(168, 118, 62, 0.14)' : 'rgba(198, 148, 88, 0.09)';
+      wctx.lineWidth = 1.5;
+      wctx.beginPath();
+      wctx.moveTo(0, y);
+      wctx.bezierCurveTo(170, y + wave, 340, y - wave, 512, y);
+      wctx.stroke();
+    }
+  }
+  generateWoodTexture();
+
+  // Ajustar tamaño del canvas manteniendo proporción cuadrada
+  function resizeBoard() {
+    const wrapper = document.getElementById('game-wrapper');
+    const maxW = wrapper.clientWidth - 34;
+    const maxH = wrapper.clientHeight - 34;
+    boardSize = Math.max(240, Math.min(maxW, maxH, 520));
+    const dpr = window.devicePixelRatio || 1;
+    canvas.style.width = boardSize + 'px';
+    canvas.style.height = boardSize + 'px';
+    canvas.width = Math.round(boardSize * dpr);
+    canvas.height = Math.round(boardSize * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    scale = boardSize / 1000;
+  }
+
+  window.addEventListener('resize', resizeBoard);
+  resizeBoard();
+
+  // Cargar nivel
+  function loadLevel(idx) {
+    currentLevelIdx = idx;
+    const lvl = LEVELS[currentLevelIdx];
+    levelLabel.textContent = lvl.name;
+    ball.x = lvl.start.x;
+    ball.y = lvl.start.y;
+    ball.vx = 0;
+    ball.vy = 0;
+    ball.z = 1;
+    ball.falling = false;
+    ball.fallTarget = null;
+    elapsedSec = 0;
+    updateTimerDisplay();
+  }
+
+  function startGame() {
+    initAudio();
+    startOverlay.classList.add('hidden');
+    winOverlay.classList.add('hidden');
+    loadLevel(currentLevelIdx);
+    isPlaying = true;
+    startTime = performance.now();
+    clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      if (isPlaying && !ball.falling) {
+        elapsedSec = Math.floor((performance.now() - startTime) / 1000);
+        updateTimerDisplay();
+      }
+    }, 250);
+  }
+
+  function updateTimerDisplay() {
+    const mins = String(Math.floor(elapsedSec / 60)).padStart(2, '0');
+    const secs = String(elapsedSec % 60).padStart(2, '0');
+    timerLabel.textContent = `${mins}:${secs}`;
+  }
+
+  // Gestión de Sensores de Orientación del Móvil
+  function handleOrientation(event) {
+    if (event.beta === null || event.gamma === null) return;
+    rawOrientation.beta = event.beta;
+    rawOrientation.gamma = event.gamma;
+
+    if (!useSensors) return;
+
+    // Ajustar según orientación de pantalla (portrait vs landscape)
+    const angle = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+    let dBeta = rawOrientation.beta - calibration.beta;
+    let dGamma = rawOrientation.gamma - calibration.gamma;
+
+    let tx = 0, ty = 0;
+    if (angle === 90) {
+      tx = dBeta;
+      ty = -dGamma;
+    } else if (angle === -90 || angle === 270) {
+      tx = -dBeta;
+      ty = dGamma;
+    } else {
+      tx = dGamma;
+      ty = dBeta;
+    }
+
+    // Sensibilidad: 28 grados equivale a inclinación máxima (1.0)
+    const maxAngle = 28;
+    // Zona muerta pequeña para estabilidad
+    const deadzone = 1.5;
+    tx = Math.abs(tx) < deadzone ? 0 : tx;
+    ty = Math.abs(ty) < deadzone ? 0 : ty;
+
+    tilt.x = Math.max(-1, Math.min(1, tx / maxAngle));
+    tilt.y = Math.max(-1, Math.min(1, ty / maxAngle));
+  }
+
+  async function enableSensors() {
+    initAudio();
+    if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+      try {
+        const response = await DeviceOrientationEvent.requestPermission();
+        if (response === 'granted') {
+          activateSensorListener();
+        } else {
+          alert('Permiso denegado. Puedes jugar usando el control táctil o teclado.');
+        }
+      } catch (err) {
+        console.warn('Error solicitando permiso de sensores:', err);
+      }
+    } else if ('DeviceOrientationEvent' in window) {
+      activateSensorListener();
+    } else {
+      alert('Este dispositivo no reporta sensores de inclinación. Usando modo táctil/teclado.');
+    }
+    startGame();
+  }
+
+  function activateSensorListener() {
+    useSensors = true;
+    window.addEventListener('deviceorientation', handleOrientation);
+    sensorDot.classList.add('active');
+    sensorStatus.textContent = 'Sensores activos · Pulsa Calibrar si lo necesitas';
+    setTimeout(calibrateSensors, 300);
+  }
+
+  function calibrateSensors() {
+    calibration.beta = rawOrientation.beta;
+    calibration.gamma = rawOrientation.gamma;
+    ball.vx *= 0.2;
+    ball.vy *= 0.2;
+    playTone(440, 'sine', 0.08, 0.12);
+  }
+
+  // Controles de Teclado y Arrastre Táctil/Ratón (Fallback / Escritorio)
+  window.addEventListener('keydown', (e) => {
+    keys[e.key.toLowerCase()] = true;
+  });
+  window.addEventListener('keyup', (e) => {
+    keys[e.key.toLowerCase()] = false;
+  });
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (useSensors) return;
+    pointerDown = true;
+    pointerOrigin = { x: e.clientX, y: e.clientY };
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    if (!pointerDown || useSensors) return;
+    const dx = e.clientX - pointerOrigin.x;
+    const dy = e.clientY - pointerOrigin.y;
+    const maxDrag = 70;
+    tilt.x = Math.max(-1, Math.min(1, dx / maxDrag));
+    tilt.y = Math.max(-1, Math.min(1, dy / maxDrag));
+  });
+
+  window.addEventListener('pointerup', () => {
+    if (!useSensors) {
+      pointerDown = false;
+      tilt.x = 0;
+      tilt.y = 0;
+    }
+  });
+
+  function updateManualInput() {
+    if (useSensors || pointerDown) return;
+    let kx = 0, ky = 0;
+    if (keys['arrowleft'] || keys['a']) kx -= 0.75;
+    if (keys['arrowright'] || keys['d']) kx += 0.75;
+    if (keys['arrowup'] || keys['w']) ky -= 0.75;
+    if (keys['arrowdown'] || keys['s']) ky += 0.75;
+    tilt.x += (kx - tilt.x) * 0.2;
+    tilt.y += (ky - tilt.y) * 0.2;
+  }
+
+  // Física del juego
+  function updatePhysics() {
+    // Actualizar indicador visual de burbuja
+    tiltDot.style.transform = `translate(calc(-50% + ${tilt.x * 14}px), calc(-50% + ${tilt.y * 14}px))`;
+
+    if (!isPlaying) return;
+
+    const lvl = LEVELS[currentLevelIdx];
+
+    // Animación de caída en un agujero
+    if (ball.falling) {
+      ball.x += (ball.fallTarget.x - ball.x) * 0.18;
+      ball.y += (ball.fallTarget.y - ball.y) * 0.18;
+      ball.z -= 0.05;
+      if (ball.z <= 0.1) {
+        // Reaparecer en el inicio
+        ball.x = lvl.start.x;
+        ball.y = lvl.start.y;
+        ball.vx = 0;
+        ball.vy = 0;
+        ball.z = 1;
+        ball.falling = false;
+        ball.fallTarget = null;
+      }
+      return;
+    }
+
+    updateManualInput();
+
+    // Aceleración por gravedad simulada
+    const gravity = 0.52;
+    const friction = 0.968;
+    const restitution = 0.42;
+
+    ball.vx = (ball.vx + tilt.x * gravity) * friction;
+    ball.vy = (ball.vy + tilt.y * gravity) * friction;
+
+    // Sub-pasos para evitar atravesar paredes a alta velocidad
+    const steps = 3;
+    for (let s = 0; s < steps; s++) {
+      ball.x += ball.vx / steps;
+      ball.y += ball.vy / steps;
+
+      // Colisión con bordes exteriores del tablero (0..1000)
+      if (ball.x - BALL_RADIUS < 0) {
+        ball.x = BALL_RADIUS;
+        if (ball.vx < -1.5) playBump(Math.abs(ball.vx));
+        ball.vx = -ball.vx * restitution;
+      } else if (ball.x + BALL_RADIUS > 1000) {
+        ball.x = 1000 - BALL_RADIUS;
+        if (ball.vx > 1.5) playBump(Math.abs(ball.vx));
+        ball.vx = -ball.vx * restitution;
+      }
+
+      if (ball.y - BALL_RADIUS < 0) {
+        ball.y = BALL_RADIUS;
+        if (ball.vy < -1.5) playBump(Math.abs(ball.vy));
+        ball.vy = -ball.vy * restitution;
+      } else if (ball.y + BALL_RADIUS > 1000) {
+        ball.y = 1000 - BALL_RADIUS;
+        if (ball.vy > 1.5) playBump(Math.abs(ball.vy));
+        ball.vy = -ball.vy * restitution;
+      }
+
+      // Colisión Círculo-Rectángulo contra paredes internas
+      for (const w of lvl.walls) {
+        const closestX = Math.max(w.x, Math.min(ball.x, w.x + w.w));
+        const closestY = Math.max(w.y, Math.min(ball.y, w.y + w.h));
+        const dx = ball.x - closestX;
+        const dy = ball.y - closestY;
+        const distSq = dx * dx + dy * dy;
+
+        if (distSq < BALL_RADIUS * BALL_RADIUS) {
+          const dist = Math.sqrt(distSq) || 0.001;
+          const overlap = BALL_RADIUS - dist;
+          const nx = dx / dist;
+          const ny = dy / dist;
+
+          ball.x += nx * overlap;
+          ball.y += ny * overlap;
+
+          const vn = ball.vx * nx + ball.vy * ny;
+          if (vn < 0) {
+            if (Math.abs(vn) > 1.6) playBump(Math.abs(vn));
+            ball.vx -= (1 + restitution) * vn * nx;
+            ball.vy -= (1 + restitution) * vn * ny;
+          }
+        }
+      }
+    }
+
+    // Comprobar caída en agujeros
+    for (const h of lvl.holes) {
+      const dx = ball.x - h.x;
+      const dy = ball.y - h.y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      // Efecto de atracción leve en el borde del bisel del agujero
+      if (dist < HOLE_RADIUS * 1.15 && dist > HOLE_RADIUS * 0.62) {
+        ball.vx -= (dx / dist) * 0.14;
+        ball.vy -= (dy / dist) * 0.14;
+      }
+      if (dist < HOLE_RADIUS * 0.68) {
+        ball.falling = true;
+        ball.fallTarget = h;
+        playFall();
+        return;
+      }
+    }
+
+    // Comprobar llegada a meta (FINISH)
+    const gdx = ball.x - lvl.goal.x;
+    const gdy = ball.y - lvl.goal.y;
+    if (Math.sqrt(gdx * gdx + gdy * gdy) < GOAL_RADIUS * 0.85) {
+      isPlaying = false;
+      clearInterval(timerInterval);
+      playWin();
+      winStats.textContent = `${lvl.name} completado en ${timerLabel.textContent}`;
+      winOverlay.classList.remove('hidden');
+    }
+  }
+
+  // Renderizado del tablero
+  function draw() {
+    const lvl = LEVELS[currentLevelIdx];
+    ctx.clearRect(0, 0, boardSize, boardSize);
+
+    // 1. Fondo de madera
+    ctx.drawImage(woodPatternCanvas, 0, 0, boardSize, boardSize);
+
+    // 2. Camino guía pintado (estilo clásico discontinuo)
+    if (lvl.path && lvl.path.length > 1) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(44, 34, 24, 0.35)';
+      ctx.lineWidth = 10 * scale;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.setLineDash([16 * scale, 14 * scale]);
+      ctx.beginPath();
+      ctx.moveTo(lvl.path[0].x * scale, lvl.path[0].y * scale);
+      for (let i = 1; i < lvl.path.length; i++) {
+        ctx.lineTo(lvl.path[i].x * scale, lvl.path[i].y * scale);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 3. Etiquetas START y FINISH grabadas en la madera
+    ctx.save();
+    ctx.fillStyle = 'rgba(62, 39, 18, 0.75)';
+    ctx.font = `bold ${Math.max(10, Math.round(24 * scale))}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillText('START', lvl.start.x * scale, (lvl.start.y - 34) * scale);
+
+    // Zona de meta (FINISH)
+    const gx = lvl.goal.x * scale;
+    const gy = lvl.goal.y * scale;
+    const gr = GOAL_RADIUS * scale;
+    const goalGrad = ctx.createRadialGradient(gx, gy, 2, gx, gy, gr);
+    goalGrad.addColorStop(0, '#16a34a');
+    goalGrad.addColorStop(0.7, '#15803d');
+    goalGrad.addColorStop(1, '#14532d');
+    ctx.beginPath();
+    ctx.arc(gx, gy, gr, 0, Math.PI * 2);
+    ctx.fillStyle = goalGrad;
+    ctx.fill();
+    ctx.lineWidth = 2 * scale;
+    ctx.strokeStyle = '#86efac';
+    ctx.stroke();
+
+    ctx.fillStyle = '#14532d';
+    ctx.fillText('FINISH', gx, (lvl.goal.y - 38) * scale);
+    ctx.restore();
+
+    // 4. Agujeros con bisel y profundidad
+    for (const h of lvl.holes) {
+      const hx = h.x * scale;
+      const hy = h.y * scale;
+      const hr = HOLE_RADIUS * scale;
+
+      // Bisel exterior claro
+      ctx.beginPath();
+      ctx.arc(hx, hy, hr + 2.5 * scale, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 245, 225, 0.45)';
+      ctx.fill();
+
+      // Interior oscuro del agujero
+      const holeGrad = ctx.createRadialGradient(hx - hr * 0.25, hy - hr * 0.25, hr * 0.1, hx, hy, hr);
+      holeGrad.addColorStop(0, '#090502');
+      holeGrad.addColorStop(0.8, '#1f1208');
+      holeGrad.addColorStop(1, '#3b2310');
+      ctx.beginPath();
+      ctx.arc(hx, hy, hr, 0, Math.PI * 2);
+      ctx.fillStyle = holeGrad;
+      ctx.fill();
+    }
+
+    // 5. Paredes de listones de madera con sombra proyectada
+    for (const w of lvl.walls) {
+      const wx = w.x * scale;
+      const wy = w.y * scale;
+      const ww = w.w * scale;
+      const wh = w.h * scale;
+
+      // Sombra del listón
+      ctx.fillStyle = 'rgba(35, 18, 5, 0.38)';
+      ctx.beginPath();
+      ctx.roundRect(wx + 4 * scale, wy + 5 * scale, ww, wh, 5 * scale);
+      ctx.fill();
+
+      // Cuerpo del listón
+      const wallGrad = ctx.createLinearGradient(wx, wy, wx + ww, wy + wh);
+      wallGrad.addColorStop(0, '#b88246');
+      wallGrad.addColorStop(0.5, '#9c6731');
+      wallGrad.addColorStop(1, '#784b1e');
+      ctx.fillStyle = wallGrad;
+      ctx.beginPath();
+      ctx.roundRect(wx, wy, ww, wh, 5 * scale);
+      ctx.fill();
+
+      ctx.strokeStyle = '#5c3612';
+      ctx.lineWidth = 1.2 * scale;
+      ctx.stroke();
+    }
+
+    // 6. Bola metálica (esfera de acero pulido con sombra dinámica)
+    const bx = ball.x * scale;
+    const by = ball.y * scale;
+    const br = BALL_RADIUS * scale * Math.max(0.1, ball.z);
+
+    if (!ball.falling) {
+      // Sombra desplazada según inclinación
+      ctx.beginPath();
+      ctx.arc(bx + (5 + tilt.x * 4) * scale, by + (6 + tilt.y * 4) * scale, br * 0.96, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(25, 12, 3, 0.42)';
+      ctx.fill();
+    }
+
+    const ballGrad = ctx.createRadialGradient(
+      bx - br * 0.35, by - br * 0.35, br * 0.08,
+      bx, by, br
+    );
+    ballGrad.addColorStop(0, '#ffffff');
+    ballGrad.addColorStop(0.25, '#e2e8f0');
+    ballGrad.addColorStop(0.65, '#64748b');
+    ballGrad.addColorStop(1, '#1e293b');
+
+    ctx.beginPath();
+    ctx.arc(bx, by, br, 0, Math.PI * 2);
+    ctx.fillStyle = ballGrad;
+    ctx.fill();
+  }
+
+  function loop() {
+    updatePhysics();
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  // Eventos de Botones
+  document.querySelectorAll('.level-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      currentLevelIdx = parseInt(btn.dataset.lvl, 10);
+      loadLevel(currentLevelIdx);
+    });
+  });
+
+  document.getElementById('btn-start-sensors').addEventListener('click', enableSensors);
+  document.getElementById('btn-start-manual').addEventListener('click', startGame);
+  document.getElementById('btn-calibrate').addEventListener('click', calibrateSensors);
+  document.getElementById('btn-reset').addEventListener('click', () => {
+    loadLevel(currentLevelIdx);
+    if (!isPlaying) startGame();
+  });
+
+  document.getElementById('btn-sound').addEventListener('click', (e) => {
+    soundEnabled = !soundEnabled;
+    e.currentTarget.textContent = soundEnabled ? '🔊' : '🔇';
+  });
+
+  document.getElementById('btn-next-level').addEventListener('click', () => {
+    currentLevelIdx = (currentLevelIdx + 1) % LEVELS.length;
+    startGame();
+  });
+
+  document.getElementById('btn-replay').addEventListener('click', startGame);
+
+  // Inicializar vista
+  loadLevel(0);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
